@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Персонажи — NARRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ch-main{margin-left:240px;padding:24px 32px 60px;max-width:1520px}
+.ch-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap}
+.ch-roster{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.ch-roster-chip{display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:8px 16px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all .2s}
+.ch-roster-chip:hover{border-color:var(--matcha)}
+.ch-roster-chip.active{background:var(--matcha);color:var(--surface);border-color:var(--matcha)}
+.ch-roster-new{background:transparent;border-style:dashed;color:var(--text-muted)}
+.ch-roster-x{background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px;padding:2px 5px;line-height:1;opacity:.5;transition:all .2s;border-radius:8px}
+.ch-roster-chip:hover .ch-roster-x{opacity:1}
+.ch-roster-x:hover{background:var(--danger);color:var(--surface)}
+.ch-roster-chip.active .ch-roster-x{color:var(--surface)}
+.ch-profile{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;display:grid;grid-template-columns:280px 1fr;gap:28px;margin-bottom:20px}
+.ch-portrait-frame{width:280px;height:340px;border-radius:16px;overflow:hidden;position:relative;background:var(--surface-alt);border:1px solid var(--border)}
+.ch-portrait-frame img{position:absolute;left:50%;top:50%;max-width:none;cursor:grab;user-select:none;-webkit-user-drag:none}
+.ch-portrait-frame img:active{cursor:grabbing}
+.ch-portrait-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--text-muted);text-align:center;padding:20px}
+.ch-portrait-empty svg{width:72px;height:72px;opacity:.35;color:var(--matcha)}
+.ch-portrait-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.ch-zoom{flex:1;min-width:90px;accent-color:var(--matcha)}
+.ch-mini-btn{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--carob);cursor:pointer;transition:all .2s}
+.ch-mini-btn:hover{border-color:var(--matcha);background:var(--almond)}
+.ch-mini-btn.danger{color:var(--danger);border-color:var(--danger)}
+.ch-mini-btn.danger:hover{background:var(--danger);color:var(--surface)}
+.ch-name-input{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;color:var(--carob);background:transparent;border:none;border-bottom:2px solid var(--border);width:100%;outline:none;padding:0 0 6px;margin-bottom:12px;transition:border-color .2s}
+.ch-name-input:focus{border-color:var(--matcha)}
+.ch-name-input::placeholder{color:var(--text-muted);opacity:.6}
+.ch-profile-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.ch-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.ch-save-state{font-size:12px;color:var(--text-muted);margin-left:auto}
+.ch-save-state.ok{color:var(--matcha)}
+.ch-tabs{display:flex;gap:4px;overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;margin-bottom:20px;position:sticky;top:12px;z-index:60}
+.ch-tab{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border:none;background:transparent;color:var(--text-muted);border-radius:10px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.ch-tab:hover{color:var(--carob);background:var(--bg)}
+.ch-tab.active{background:var(--matcha);color:var(--surface)}
+.ch-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+.ch-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px}
+.ch-card>h3{font-size:22px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.ch-card>h3 .ch-hint{font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:var(--text-muted);margin-left:auto}
+.ch-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ch-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ch-select-wrap{position:relative}
+.ch-select-row{display:flex;gap:6px}
+.ch-select-row select{flex:1}
+.ch-add-val{width:36px;flex-shrink:0;border:1px dashed var(--border);background:transparent;border-radius:8px;color:var(--matcha);font-size:16px;cursor:pointer;transition:all .2s}
+.ch-add-val:hover{border-color:var(--matcha);background:var(--almond)}
+.ch-pop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 12px 32px var(--shadow);z-index:80;display:flex;flex-direction:column;gap:8px}
+.ch-pop input{font-family:'Inter',sans-serif;font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);outline:none}
+.ch-pop input:focus{border-color:var(--matcha)}
+.ch-pop-actions{display:flex;gap:8px;justify-content:flex-end}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 12px;background:var(--almond);color:var(--carob);border-radius:16px;border:1px solid var(--border);cursor:grab}
+.tag.pistache{background:rgba(179,183,146,.35)}
+.tag.chai{background:rgba(210,171,128,.3)}
+.tag button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0;line-height:1}
+.tag-add{display:inline-flex;gap:6px;align-items:center}
+.tag-add input{font-family:'Inter',sans-serif;font-size:12px;padding:6px 10px;border:1px dashed var(--border);border-radius:16px;background:transparent;color:var(--text);outline:none;width:150px}
+.tag-add input:focus{border-color:var(--matcha)}
+.tag-suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag-suggest button{font-size:11px;padding:5px 10px;border-radius:14px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;transition:all .2s}
+.tag-suggest button:hover{border-color:var(--matcha);color:var(--matcha)}
+.ch-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ch-gitem{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--surface-alt);border:1px solid var(--border);cursor:grab}
+.ch-gitem img{width:100%;height:100%;object-fit:cover;display:block}
+.ch-gitem .ch-hover{position:absolute;inset:0;background:rgba(58,51,40,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .2s}
+.ch-gitem:hover .ch-hover{opacity:1}
+.ch-hover button{font-size:11px;font-weight:600;padding:6px 12px;border-radius:8px;border:none;background:var(--surface);color:var(--carob);cursor:pointer}
+.ch-hover button:hover{background:var(--matcha);color:var(--surface)}
+.ch-gmain{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--matcha);color:var(--surface)}
+.ch-gcap{position:absolute;bottom:0;left:0;right:0;background:rgba(250,247,242,.92);font-size:11px;padding:5px 8px;color:var(--carob)}
+.ch-gadd{aspect-ratio:3/4;border:2px dashed var(--border);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-muted);cursor:pointer;font-size:12px;transition:all .2s;background:transparent}
+.ch-gadd:hover{border-color:var(--matcha);color:var(--matcha)}
+.ch-gadd svg{width:28px;height:28px}
+.swatch-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.swatch{width:36px;height:36px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--border);position:relative;cursor:pointer}
+.swatch button{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;border:none;background:var(--danger);color:var(--surface);font-size:9px;cursor:pointer;display:none;align-items:center;justify-content:center}
+.swatch:hover button{display:flex}
+.swatch-add{display:flex;gap:6px;align-items:center}
+.swatch-add input[type=color]{width:36px;height:36px;border:none;border-radius:50%;cursor:pointer;background:none;padding:0}
+.swatch-add input[type=text]{width:90px;font-family:'Inter',sans-serif;font-size:12px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);outline:none}
+.scale-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:10px;align-items:center;margin-bottom:12px}
+.scale-row input[type=text]{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--carob);outline:none;text-align:center}
+.scale-row input[type=range]{accent-color:var(--matcha);width:100%}
+.scale-row .ch-mini-btn{padding:5px 9px}
+.ch-drama-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.ch-drama-card{background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--matcha);border-radius:12px;padding:16px}
+.ch-drama-card.chai{border-left-color:var(--chai)}
+.ch-drama-card.pistache{border-left-color:var(--pistache)}
+.ch-drama-card h4{font-size:18px;margin-bottom:8px}
+.ch-drama-card textarea{width:100%;min-height:70px}
+.arc-stage{border:1px solid var(--border);border-left:4px solid var(--pistache);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg);cursor:grab}
+.arc-stage-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.arc-stage-head input{flex:1;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--carob);border:none;border-bottom:1px solid var(--border);background:transparent;outline:none;padding:2px 0}
+.arc-stage-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--border);cursor:pointer}
+.arc-stage-thumb-empty{width:64px;height:64px;border-radius:10px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;font-size:18px}
+.timeline-item{border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg);position:relative;cursor:grab}
+.timeline-item::before{content:'';position:absolute;left:-13px;top:24px;width:9px;height:9px;border-radius:50%;background:var(--matcha)}
+.timeline-wrap{border-left:2px solid var(--border-light);padding-left:24px;margin-left:6px}
+.timeline-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.timeline-head input[type=text]{flex:1;min-width:140px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--carob);outline:none}
+.timeline-head input[type=date]{font-family:'Inter',sans-serif;font-size:12px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);outline:none}
+.rel-card{display:flex;gap:14px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;background:var(--bg);cursor:pointer;transition:all .2s}
+.rel-card:hover{border-color:var(--matcha);box-shadow:0 4px 12px var(--shadow)}
+.rel-avatar{width:48px;height:48px;border-radius:50%;background:var(--almond);color:var(--carob);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:16px;border:2px solid var(--border);flex-shrink:0;overflow:hidden}
+.rel-avatar img{width:100%;height:100%;object-fit:cover}
+.rel-info{flex:1;min-width:0}
+.rel-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--carob)}
+.rel-type{font-size:11px;font-weight:600;color:var(--matcha)}
+.rel-desc{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel-bars{width:110px;flex-shrink:0}
+.bar{height:5px;background:var(--almond);border-radius:3px;overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%;border-radius:3px}
+.bar.trust i{background:var(--matcha)}
+.bar.tension i{background:var(--chai)}
+.bar-label{font-size:9px;color:var(--text-muted);display:flex;justify-content:space-between}
+.rel-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:rgba(107,91,127,.15);color:#6B5B7F}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.mat-item{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg)}
+.mat-preview{height:120px;background:var(--surface-alt);display:flex;align-items:center;justify-content:center;color:var(--text-muted);position:relative}
+.mat-preview img{width:100%;height:100%;object-fit:cover}
+.mat-body{padding:10px 12px}
+.mat-name{font-size:12px;font-weight:600;color:var(--carob);margin-bottom:6px;word-break:break-word}
+.mat-item textarea{width:100%;min-height:60px;font-size:12px}
+.mat-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.ch-aside .ch-card{padding:18px}
+.ch-aside h3{font-size:19px;margin-bottom:12px}
+.ch-note{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text);margin-bottom:8px;position:relative}
+.ch-note button{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px}
+.ch-note-date{font-size:10px;color:var(--text-muted);margin-top:4px}
+.ch-quick{display:flex;flex-direction:column;gap:8px}
+.ch-quick button{display:flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:10px 12px;background:var(--bg);border:1px solid transparent;border-radius:10px;color:var(--text);cursor:pointer;transition:all .2s;text-align:left}
+.ch-quick button:hover{border-color:var(--border);background:var(--surface-alt)}
+.ch-quick svg{width:16px;height:16px;color:var(--matcha);flex-shrink:0}
+.ch-lightbox-modal{max-width:920px}
+.ch-lightbox-img{width:100%;max-height:70vh;object-fit:contain;background:var(--surface-alt);border-radius:12px}
+.ch-lightbox-bar{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ch-lightbox-cap{flex:1;font-size:13px;color:var(--text-muted)}
+.lib-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-light)}
+.lib-row input{flex:1;font-family:'Inter',sans-serif;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);outline:none}
+.lib-group{margin-bottom:18px}
+.lib-group h4{font-size:17px;margin-bottom:8px;color:var(--carob)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--carob);color:var(--surface);padding:12px 20px;border-radius:12px;display:flex;gap:14px;align-items:center;font-size:13px;box-shadow:0 12px 32px rgba(58,51,40,.3);z-index:2000}
+.toast button{background:var(--matcha);border:none;color:var(--surface);font-weight:600;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.ch-empty-block{text-align:center;padding:36px 20px;color:var(--text-muted);font-size:13px}
+.ch-empty-block svg{width:44px;height:44px;opacity:.35;color:var(--matcha);margin-bottom:10px}
+@media(max-width:1100px){.ch-layout{grid-template-columns:1fr}.ch-aside{order:-1}}
+@media(max-width:768px){.ch-main{margin-left:0;padding:16px}.ch-profile{grid-template-columns:1fr}.ch-portrait-frame{width:100%;height:300px}.ch-grid2,.ch-grid3,.ch-drama-cards{grid-template-columns:1fr}.ch-profile-meta{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <svg class="logo-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span class="logo-text">NARRA</span>
+    </div>
+    <div class="nav-section">
+        <a href="index.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Главная</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Проекты')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Проекты</a>
+        <a href="character.html" class="nav-link active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Персонажи</a>
+        <a href="matrix.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>Матрица отношений</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Лор')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Лор</a>
+        <a href="locations.html" class="nav-link"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Мир</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">История</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('События')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>События</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Арт и референсы')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Арт и референсы</a>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-title">Система</div>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showComingSoon('Настройки')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</a>
+    </div>
+    <div class="sidebar-template">
+        <div class="template-label">Новый шаблон</div>
+        <div class="template-title">для построения миров</div>
+        <div class="template-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    </div>
+</aside>
+
+<div class="ch-main">
+    <div class="ch-topbar">
+        <div class="breadcrumbs">
+            <a href="index.html">Проекты</a><span class="sep">›</span>
+            <a href="index.html">Безымянный мир</a><span class="sep">›</span>
+            <a href="character.html">Персонажи</a><span class="sep">›</span>
+            <span class="current" id="crumbName">Новый персонаж</span>
+        </div>
+        <div class="top-actions">
+            <button class="icon-btn" title="Библиотека значений" onclick="openLibrary()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
+            <div class="avatar-btn">АМ</div>
+        </div>
+    </div>
+
+    <div class="ch-roster" id="roster"></div>
+
+    <section class="ch-profile">
+        <div>
+            <div class="ch-portrait-frame" id="portraitFrame"></div>
+            <div class="ch-portrait-tools">
+                <button class="ch-mini-btn" onclick="pickPortrait()">Изменить изображение</button>
+                <button class="ch-mini-btn danger" onclick="removePortrait()">Удалить</button>
+                <input type="range" class="ch-zoom" id="portraitZoom" min="0.5" max="3" step="0.05" value="1" title="Масштаб">
+                <button class="ch-mini-btn" onclick="resetPortrait()" title="Сбросить кадрирование">Сброс</button>
+            </div>
+        </div>
+        <div>
+            <input class="ch-name-input" id="chName" data-bind="name" placeholder="Новый персонаж">
+            <div class="ch-profile-meta">
+                <div class="form-field"><label>Роль в истории</label><div class="ch-select-wrap" data-select="role"></div></div>
+                <div class="form-field"><label>Статус</label><div class="ch-select-wrap" data-select="status"></div></div>
+            </div>
+            <div class="form-field" style="margin-bottom:14px"><label>Краткое описание</label><textarea class="field-input" data-bind="shortDesc" placeholder="Одной фразой: кто этот персонаж и чем он важен для истории..." style="min-height:64px;resize:vertical"></textarea></div>
+            <div class="form-field"><label>Теги</label><div class="tag-row" id="generalTags"></div></div>
+            <div class="ch-actions">
+                <button class="btn btn-primary" onclick="saveCharacter(true)">Сохранить изменения</button>
+                <button class="btn btn-secondary" onclick="duplicateCharacter()">Дублировать</button>
+                <button class="btn btn-danger" onclick="deleteCharacter()">Удалить</button>
+                <span class="ch-save-state" id="saveState">Черновик</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="ch-tabs" id="tabs"></div>
+
+    <div class="ch-layout">
+        <div id="tabContent"></div>
+        <aside class="ch-aside">
+            <div class="ch-card"><h3>Связи персонажа</h3><div id="asideRelations"></div></div>
+            <div class="ch-card"><h3>Заметки</h3><div id="asideNotes"></div>
+                <div class="tag-add" style="margin-top:8px"><input id="noteInput" placeholder="Важный комментарий..." style="width:100%"><button class="ch-mini-btn" onclick="addNote()">+</button></div>
+            </div>
+            <div class="ch-card"><h3>Быстрые действия</h3>
+                <div class="ch-quick">
+                    <button onclick="openInMatrix()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>Открыть в матрице</button>
+                    <button onclick="quickAddEvent()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Добавить событие</button>
+                    <button onclick="document.getElementById('noteInput').focus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Добавить заметку</button>
+                    <button onclick="switchTab('bio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Перейти к биографии</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<div class="modal-overlay" id="lightbox">
+    <div class="modal ch-lightbox-modal">
+        <div class="modal-header"><h2 id="lbTitle">Просмотр</h2><button class="panel-close" onclick="closeModal('lightbox')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <img class="ch-lightbox-img" id="lbImg">
+            <div class="ch-lightbox-bar">
+                <button class="ch-mini-btn" onclick="lbNav(-1)">← Назад</button>
+                <span class="ch-lightbox-cap" id="lbCap"></span>
+                <button class="ch-mini-btn" onclick="lbNav(1)">Вперёд →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="libraryModal">
+    <div class="modal" style="max-width:640px">
+        <div class="modal-header"><h2>Библиотека значений</h2><button class="panel-close" onclick="closeModal('libraryModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body" id="libraryBody" style="max-height:70vh;overflow-y:auto"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="relModal">
+    <div class="modal">
+        <div class="modal-header"><h2 id="relModalTitle">Связь</h2><button class="panel-close" onclick="closeModal('relModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body" id="relModalBody"></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="openInMatrix()">Открыть в матрице</button>
+            <button class="btn btn-primary" onclick="saveRelDetail()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="traitModal">
+    <div class="modal">
+        <div class="modal-header"><h2>Черта характера</h2><button class="panel-close" onclick="closeModal('traitModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-field"><label>Название</label><input class="field-input" id="traitName"></div>
+            <div class="form-field"><label>Описание</label><textarea class="field-input" id="traitDesc" style="min-height:80px;resize:vertical"></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="saveTraitEdit()">Сохранить</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="usageModal">
+    <div class="modal">
+        <div class="modal-header"><h2>Значение используется</h2><button class="panel-close" onclick="closeModal('usageModal')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+        <div class="modal-body"><p id="usageText" style="font-size:14px;color:var(--text)"></p></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('usageModal')">Отмена</button>
+            <button class="btn btn-danger" onclick="confirmLibDelete()">Удалить из списка, оставить в записях</button>
+        </div>
+    </div>
+</div>
+
+<input type="file" id="portraitInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+<input type="file" id="galleryInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+<input type="file" id="itemImageInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+<input type="file" id="materialInput" multiple style="display:none">
+
+<script>
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(p){return (p||'id')+'_'+Date.now()+'_'+Math.floor(Math.random()*9999);}
+function showComingSoon(n){alert('Раздел «'+n+'» находится в разработке.');}
+function getLS(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f;}catch(e){return f;}}
+function setLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){console.error(e);}}
+function setPath(o,p,v){var a=p.split('.');for(var i=0;i<a.length-1;i++){if(!o[a[i]])o[a[i]]={};o=o[a[i]];}o[a[a.length-1]]=v;}
+function getPath(o,p){var a=p.split('.');for(var i=0;i<a.length;i++){if(o==null)return undefined;o=o[a[i]];}return o;}
+
+var imgCache={};
+var dbP=new Promise(function(res){
+    try{
+        var r=indexedDB.open('narraMedia',1);
+        r.onupgradeneeded=function(){r.result.createObjectStore('media',{keyPath:'id'});};
+        r.onsuccess=function(){res(r.result);};
+        r.onerror=function(){res(null);};
+    }catch(e){res(null);}
+});
+function putMedia(id,dataUrl,name){
+    imgCache[id]=dataUrl;
+    return dbP.then(function(db){
+        if(db){return new Promise(function(res){var tx=db.transaction('media','readwrite');tx.objectStore('media').put({id:id,dataUrl:dataUrl,name:name||''});tx.oncomplete=res;tx.onerror=res;});}
+        var m=getLS('narraMediaFallback',{});m[id]=dataUrl;setLS('narraMediaFallback',m);
+    });
+}
+function getMedia(id){
+    if(imgCache[id])return Promise.resolve(imgCache[id]);
+    return dbP.then(function(db){
+        if(db){return new Promise(function(res){var tx=db.transaction('media','readonly');var q=tx.objectStore('media').get(id);q.onsuccess=function(){var d=q.result?q.result.dataUrl:null;if(d)imgCache[id]=d;res(d);};q.onerror=function(){res(null);};});}
+        var m=getLS('narraMediaFallback',{});if(m[id])imgCache[id]=m[id];return m[id]||null;
+    });
+}
+function hydrateImages(root){
+    var els=(root||document).querySelectorAll('[data-img]');
+    for(var i=0;i<els.length;i++)(function(el){
+        var id=el.getAttribute('data-img');
+        if(imgCache[id]){el.src=imgCache[id];}
+        else getMedia(id).then(function(d){if(d)el.src=d;});
+    })(els[i]);
+}
+function readImageFile(file,cb){
+    var reader=new FileReader();
+    reader.onload=function(e){
+        var img=new Image();
+        img.onload=function(){
+            var max=1600,w=img.width,h=img.height;
+            if(w>max||h>max){if(w>h){h=h*max/w;w=max;}else{w=w*max/h;h=max;}}
+            var c=document.createElement('canvas');c.width=w;c.height=h;
+            c.getContext('2d').drawImage(img,0,0,w,h);
+            var type=(file.type==='image/png'||file.type==='image/webp')?file.type:'image/jpeg';
+            cb(c.toDataURL(type,0.85));
+        };
+        img.onerror=function(){cb(e.target.result);};
+        img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+function readAnyFile(file,cb){var r=new FileReader();r.onload=function(e){cb(e.target.result);};r.readAsDataURL(file);}
+
+var PRESETS={
+    role:['Протагонист','Антагонист','Второстепенный персонаж','Наставник'],
+    archetype:['Герой','Тень','Мудрец','Трикстер','Опекун','Бунтарь'],
+    gender:['Женский','Мужской'],
+    species:['Человек','Эльф','Гном','Андроид','Дух'],
+    status:['Жив','Мёртв','Пропал без вести','В плену','Нежить'],
+    faction:['Независимая','Орден','Гильдия','Дом','Культ'],
+    temperament:['Сангвиник','Холерик','Флегматик','Меланхолик'],
+    build:['Худощавое','Атлетическое','Плотное','Высокое','Низкое'],
+    traits:['Упрямый','Наблюдательный','Эмоциональный','Рациональный','Замкнутый','Общительный','Ироничный','Импульсивный','Осторожный','Амбициозный'],
+    appearance:['Шрамы','Татуировки','Пирсинг','Веснушки','Седина','Гетерохромия'],
+    tags:['Загадка','Союзник','Угроза','Комик-релиф'],
+    relationTypes:['Союзник','Соперник','Тайный поклонник','Наставник','Временный союз'],
+    materialCategories:['Концепт-арт','Референсы','Документы','Заметки','Другое'],
+    eventTypes:['Рождение','Перелом','Травма','Достижение','Встреча','Потеря']
+};
+var LIB_LABELS={role:'Роли',archetype:'Архетипы',gender:'Пол',species:'Вид / раса',status:'Статусы',faction:'Фракции',temperament:'Темперамент',build:'Телосложение',traits:'Черты характера',appearance:'Особенности внешности',tags:'Теги',relationTypes:'Типы отношений',materialCategories:'Категории материалов',eventTypes:'Типы событий'};
+var libraries=getLS('narraLibraries',{});
+function libItems(key){
+    var custom=libraries[key]||[];
+    var names=PRESETS[key]?PRESETS[key].slice():[];
+    custom.forEach(function(c){if(names.indexOf(c.name)===-1)names.push(c.name);});
+    return names;
+}
+function libAdd(key,name,desc){
+    if(!name)return false;
+    if(!libraries[key])libraries[key]=[];
+    if(libItems(key).indexOf(name)!==-1)return false;
+    libraries[key].push({id:uid('lib'),name:name,desc:desc||''});
+    setLS('narraLibraries',libraries);
+    return true;
+}
+
+var characters=getLS('narraCharacters',[]);
+var matrixChars=getLS('matrixCharacters',[]);
+var matrixRels=getLS('matrixRelations',[]);
+var matrixTypes=getLS('matrixCustomTypes',[]);
+var REL_DEFAULT=[{id:'friendship',name:'Дружба',color:'#809671'},{id:'alliance',name:'Союз',color:'#B3B792'},{id:'romance',name:'Романтика',color:'#D2AB80'},{id:'enmity',name:'Вражда',color:'#725C3A'},{id:'neutral',name:'Нейтральные',color:'#E5E0D8'},{id:'family',name:'Семья',color:'#A87B5C'},{id:'secret',name:'Скрытая',color:'#6B5B7F'}];
+function relTypes(){return REL_DEFAULT.concat(matrixTypes);}
+function relTypeName(id){for(var i=0;i<relTypes().length;i++)if(relTypes()[i].id===id)return relTypes()[i].name;return id;}
+
+function newCharacter(){
+    return {
+        id:uid('ch'),name:'',altNames:'',shortDesc:'',role:'',archetype:'',age:'',gender:'',species:'',status:'',faction:'',tags:[],
+        portrait:null,gallery:[],
+        appearance:{height:'',build:'',eyes:'',hair:'',features:[],clothing:'',distinctive:'',palette:['#809671','#D2AB80','#E5E0D8'],refs:''},
+        personality:{traits:[],strengths:'',weaknesses:'',fears:'',principles:'',beliefs:'',habits:'',temperament:'',manner:'',power:'',world:'',
+            scales:[{id:uid('sc'),left:'Интроверсия',right:'Экстраверсия',value:50},{id:uid('sc'),left:'Рациональность',right:'Эмоциональность',value:50},{id:uid('sc'),left:'Осторожность',right:'Рискованность',value:50}]},
+        drama:{goal:'',need:'',motivation:'',innerConflict:'',outerConflict:'',mainFear:'',stakes:'',secret:'',falseBelief:'',turningPoint:'',arc:''},
+        bio:{birthplace:'',family:'',childhood:'',education:'',past:'',memories:'',trauma:'',prevRelations:'',timeline:[]},
+        arcStages:[{id:uid('st'),title:'Начало',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null},{id:uid('st'),title:'Развитие',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null},{id:uid('st'),title:'Кризис',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null},{id:uid('st'),title:'Кульминация',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null},{id:uid('st'),title:'Финал',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null}],
+        materials:[],notes:[],saved:false,createdAt:Date.now(),updatedAt:Date.now()
+    };
+}
+var ch=characters.length?JSON.parse(JSON.stringify(characters[0])):newCharacter();
+var currentTab='general';
+var dirtyTimer=null;
+
+function markDirty(){
+    var s=document.getElementById('saveState');s.textContent='Не сохранено…';s.className='ch-save-state';
+    clearTimeout(dirtyTimer);dirtyTimer=setTimeout(function(){saveCharacter(false);},900);
+}
+function initials(name){var p=String(name||'').trim().split(' ');var r='';for(var i=0;i<Math.min(2,p.length);i++)if(p[i])r+=p[i][0];return r.toUpperCase()||'??';}
+function saveCharacter(explicit){
+    ch.updatedAt=Date.now();ch.saved=true;
+    var idx=-1;for(var i=0;i<characters.length;i++)if(characters[i].id===ch.id)idx=i;
+    if(idx===-1)characters.push(JSON.parse(JSON.stringify(ch)));else characters[idx]=JSON.parse(JSON.stringify(ch));
+    setLS('narraCharacters',characters);
+    var mi=-1;for(var j=0;j<matrixChars.length;j++)if(matrixChars[j].id===ch.id)mi=j;
+    var mrec={id:ch.id,name:ch.name||'Новый персонаж',role:ch.role||'Без роли',initials:initials(ch.name)};
+    if(mi===-1)matrixChars.push(mrec);else matrixChars[mi]=mrec;
+    setLS('matrixCharacters',matrixChars);
+    var s=document.getElementById('saveState');s.textContent='Сохранено';s.className='ch-save-state ok';
+    document.getElementById('crumbName').textContent=ch.name||'Новый персонаж';
+    renderRoster();renderAside();
+    if(explicit)toast('Персонаж сохранён');
+}
+function duplicateCharacter(){
+    saveCharacter(false);
+    var copy=JSON.parse(JSON.stringify(ch));copy.id=uid('ch');copy.name=(ch.name||'Новый персонаж')+' (копия)';copy.saved=false;copy.createdAt=Date.now();
+    ch=copy;renderAll();markDirty();toast('Создана копия персонажа');
+}
+var lastDeleted=null;
+function deleteCharacterById(id){
+    var target=null;for(var i=0;i<characters.length;i++)if(characters[i].id===id)target=characters[i];
+    if(!target)return;
+    if(!confirm('Удалить персонажа «'+(target.name||'Новый персонаж')+'»? Связи в матрице также будут удалены.'))return;
+    lastDeleted={ch:JSON.parse(JSON.stringify(target)),rels:matrixRels.filter(function(r){return r.a===id||r.b===id;})};
+    characters=characters.filter(function(c){return c.id!==id;});
+    matrixChars=matrixChars.filter(function(c){return c.id!==id;});
+    matrixRels=matrixRels.filter(function(r){return r.a!==id&&r.b!==id;});
+    setLS('narraCharacters',characters);setLS('matrixCharacters',matrixChars);setLS('matrixRelations',matrixRels);
+    if(ch.id===id){ch=characters.length?JSON.parse(JSON.stringify(characters[0])):newCharacter();}
+    renderAll();
+    toast('Персонаж удалён','Отменить',function(){
+        characters.push(lastDeleted.ch);
+        matrixChars.push({id:lastDeleted.ch.id,name:lastDeleted.ch.name,role:lastDeleted.ch.role,initials:initials(lastDeleted.ch.name)});
+        matrixRels=matrixRels.concat(lastDeleted.rels);
+        setLS('narraCharacters',characters);setLS('matrixCharacters',matrixChars);setLS('matrixRelations',matrixRels);
+        ch=JSON.parse(JSON.stringify(lastDeleted.ch));renderAll();
+    });
+}
+function deleteCharacter(){
+    if(!ch.saved){ch=newCharacter();renderAll();toast('Черновик очищен');return;}
+    deleteCharacterById(ch.id);
+}
+
+var toastTimer=null;
+function toast(msg,undoLabel,undoFn){
+    var old=document.querySelector('.toast');if(old)old.remove();
+    var t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>';
+    if(undoLabel){var b=document.createElement('button');b.textContent=undoLabel;b.onclick=function(){undoFn();t.remove();};t.appendChild(b);}
+    document.body.appendChild(t);
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.remove();},6000);
+}
+
+function renderRoster(){
+    var r=document.getElementById('roster');var html='';
+    characters.forEach(function(c){
+        html+='<span class="ch-roster-chip'+(c.id===ch.id?' active':'')+'" onclick="loadCharacter(\''+c.id+'\')">'+esc(c.name||'Новый персонаж')+
+            '<button class="ch-roster-x" title="Удалить персонажа" onclick="event.stopPropagation();deleteCharacterById(\''+c.id+'\')">✕</button></span>';
+    });
+    html+='<button class="ch-roster-chip ch-roster-new" onclick="createNew()">+ Новый персонаж</button>';
+    r.innerHTML=html;
+}
+function loadCharacter(id){
+    saveCharacter(false);
+    for(var i=0;i<characters.length;i++)if(characters[i].id===id){ch=JSON.parse(JSON.stringify(characters[i]));break;}
+    renderAll();
+}
+function createNew(){saveCharacter(false);ch=newCharacter();renderAll();}
+var TABS=[['general','Общее'],['appearance','Внешность'],['personality','Личность'],['drama','Драматургия'],['bio','Биография'],['relations','Отношения'],['arc','Сюжетная арка'],['materials','Материалы']];
+function renderTabs(){
+    var t=document.getElementById('tabs');t.innerHTML='';
+    TABS.forEach(function(tb){
+        var b=document.createElement('button');b.className='ch-tab'+(currentTab===tb[0]?' active':'');b.textContent=tb[1];
+        b.onclick=function(){switchTab(tb[0]);};t.appendChild(b);
+    });
+}
+function switchTab(id){currentTab=id;renderTabs();renderTabContent();}
+
+function selectHTML(libKey,path,value){
+    var items=libItems(libKey);
+    var h='<div class="ch-select-row"><select class="field-input" data-bind="'+path+'" data-lib="'+libKey+'"><option value="">— Выбрать —</option>';
+    var known=false;
+    items.forEach(function(n){
+        if(n===value)known=true;
+        h+='<option value="'+esc(n)+'"'+(value===n?' selected':'')+'>'+esc(n)+'</option>';
+    });
+    if(value&&!known)h+='<option value="'+esc(value)+'" selected>'+esc(value)+'</option>';
+    h+='<option value="__other__">Другое…</option>';
+    h+='</select><button class="ch-add-val" title="Добавить собственное значение" onclick="openCustomPop(this,\''+libKey+'\',\''+path+'\')">+</button></div>';
+    return h;
+}
+function renderProfileSelects(){
+    var wraps=document.querySelectorAll('.ch-profile [data-select]');
+    for(var i=0;i<wraps.length;i++){var k=wraps[i].getAttribute('data-select');wraps[i].innerHTML=selectHTML(k,k,ch[k]);}
+}
+function openCustomPop(btn,libKey,path){
+    closePops();
+    var wrap=btn.closest('.ch-select-wrap')||btn.parentNode.parentNode;
+    var pop=document.createElement('div');pop.className='ch-pop';
+    pop.innerHTML='<input placeholder="Название значения" id="popName"><input placeholder="Описание (необязательно)" id="popDesc"><div class="ch-pop-actions"><button class="ch-mini-btn" onclick="closePops()">Отмена</button><button class="ch-mini-btn" style="background:var(--matcha);color:var(--surface);border-color:var(--matcha)" onclick="confirmCustomPop(\''+libKey+'\',\''+path+'\')">Добавить</button></div>';
+    wrap.appendChild(pop);
+    setTimeout(function(){var n=document.getElementById('popName');if(n)n.focus();},50);
+}
+function closePops(){var p=document.querySelectorAll('.ch-pop');for(var i=0;i<p.length;i++)p[i].remove();}
+function confirmCustomPop(libKey,path){
+    var n=document.getElementById('popName').value.trim();
+    var d=document.getElementById('popDesc').value.trim();
+    if(!n){alert('Введите название');return;}
+    libAdd(libKey,n,d);
+    setPath(ch,path,n);
+    closePops();markDirty();
+    if(path.indexOf('.')===-1)renderProfileSelects();
+    renderTabContent();
+}
+function openOtherInput(sel){
+    var libKey=sel.getAttribute('data-lib');
+    var path=sel.getAttribute('data-bind');
+    var wrap=sel.closest('.ch-select-wrap');
+    if(!wrap||wrap.querySelector('.ch-pop'))return;
+    closePops();
+    var pop=document.createElement('div');pop.className='ch-pop';
+    pop.setAttribute('data-prev',getPath(ch,path)||'');
+    pop.innerHTML='<input placeholder="Введите свой вариант..." id="popOtherName" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmOtherInput(\''+libKey+'\',\''+path+'\');}">'+
+        '<div class="ch-pop-actions"><button class="ch-mini-btn" onclick="cancelOtherInput(this)">Отмена</button><button class="ch-mini-btn" style="background:var(--matcha);color:var(--surface);border-color:var(--matcha)" onclick="confirmOtherInput(\''+libKey+'\',\''+path+'\')">Сохранить</button></div>';
+    wrap.appendChild(pop);
+    setTimeout(function(){var n=document.getElementById('popOtherName');if(n)n.focus();},50);
+}
+function cancelOtherInput(btn){
+    var pop=btn.closest('.ch-pop');if(!pop)return;
+    var wrap=pop.parentElement;var sel=wrap.querySelector('select');
+    if(sel)sel.value=pop.getAttribute('data-prev')||'';
+    pop.remove();
+}
+function confirmOtherInput(libKey,path){
+    var inp=document.getElementById('popOtherName');if(!inp)return;
+    var n=inp.value.trim();
+    if(!n){alert('Введите значение');inp.focus();return;}
+    libAdd(libKey,n,'');
+    setPath(ch,path,n);
+    closePops();markDirty();
+    if(path.indexOf('.')===-1)renderProfileSelects();
+    renderTabContent();
+}
+document.addEventListener('click',function(e){
+    if(!e.target.closest('.ch-pop')&&!e.target.closest('.ch-add-val')&&!e.target.closest('select[data-lib]'))closePops();
+});
+
+function tagsHTML(arr,group,libKey,placeholder){
+    var h='';
+    arr.forEach(function(t,i){
+        var name=typeof t==='string'?t:t.name;
+        h+='<span class="tag'+(group==='traits'?' pistache':'')+'" draggable="true" data-dnd="'+group+'" data-idx="'+i+'">'+esc(name)+(group==='traits'?' <button title="Редактировать" onclick="editTrait('+i+')">✎</button>':'')+'<button title="Удалить" onclick="removeTag(\''+group+'\','+i+')">✕</button></span>';
+    });
+    h+='<span class="tag-add"><input placeholder="'+esc(placeholder||'Новое значение...')+'" data-taginput="'+group+'" data-lib="'+libKey+'"><button class="ch-mini-btn" onclick="addTagFromInput(\''+group+'\')">+ Добавить</button></span>';
+    return h;
+}
+function tagSuggestions(libKey,group,arr){
+    var used=arr.map(function(t){return typeof t==='string'?t:t.name;});
+    var h='<div class="tag-suggest">';
+    libItems(libKey).forEach(function(n){if(used.indexOf(n)===-1)h+='<button onclick="addTag(\''+group+'\',\''+esc(n).replace(/'/g,"\\'")+'\')">'+esc(n)+'</button>';});
+    return h+'</div>';
+}
+function getTagArr(group){
+    if(group==='tags')return ch.tags;
+    if(group==='features')return ch.appearance.features;
+    if(group==='traits')return ch.personality.traits;
+    return [];
+}
+function addTag(group,name){
+    var arr=getTagArr(group);
+    var exists=arr.some(function(t){return (typeof t==='string'?t:t.name)===name;});
+    if(exists)return;
+    if(group==='traits'){arr.push({name:name,desc:''});libAdd('traits',name,'');}
+    else{arr.push(name);if(group==='features')libAdd('appearance',name,'');if(group==='tags')libAdd('tags',name,'');}
+    markDirty();renderTabContent();renderGeneralTags();
+}
+function addTagFromInput(group){
+    var inp=document.querySelector('[data-taginput="'+group+'"]');
+    if(!inp||!inp.value.trim())return;
+    addTag(group,inp.value.trim());
+}
+function removeTag(group,i){getTagArr(group).splice(i,1);markDirty();renderTabContent();renderGeneralTags();}
+function renderGeneralTags(){
+    var el=document.getElementById('generalTags');
+    el.innerHTML=tagsHTML(ch.tags,'tags','tags','Новый тег...');
+}
+var traitEditIdx=-1;
+function editTrait(i){traitEditIdx=i;document.getElementById('traitName').value=ch.personality.traits[i].name;document.getElementById('traitDesc').value=ch.personality.traits[i].desc||'';document.getElementById('traitModal').classList.add('active');}
+function saveTraitEdit(){
+    if(traitEditIdx<0)return;
+    var n=document.getElementById('traitName').value.trim();if(!n)return;
+    ch.personality.traits[traitEditIdx]={name:n,desc:document.getElementById('traitDesc').value.trim()};
+    libAdd('traits',n,document.getElementById('traitDesc').value.trim());
+    closeModal('traitModal');markDirty();renderTabContent();
+}
+
+function renderPortrait(){
+    var f=document.getElementById('portraitFrame');
+    if(ch.portrait&&ch.portrait.imageId){
+        f.innerHTML='<img data-img="'+ch.portrait.imageId+'" id="portraitImg" draggable="false">';
+        hydrateImages(f);
+        applyPortraitTransform();
+        document.getElementById('portraitZoom').value=ch.portrait.scale||1;
+        bindPortraitDrag();
+    }else{
+        f.innerHTML='<div class="ch-portrait-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Портрет не загружен</span><button class="btn btn-primary" onclick="pickPortrait()">Загрузить портрет</button></div>';
+    }
+}
+function applyPortraitTransform(){
+    var img=document.getElementById('portraitImg');if(!img||!ch.portrait)return;
+    img.style.transform='translate(-50%,-50%) translate('+(ch.portrait.x||0)+'px,'+(ch.portrait.y||0)+'px) scale('+(ch.portrait.scale||1)+')';
+}
+function bindPortraitDrag(){
+    var img=document.getElementById('portraitImg');if(!img)return;
+    var sx=0,sy=0,ox=0,oy=0,drag=false;
+    img.onpointerdown=function(e){drag=true;sx=e.clientX;sy=e.clientY;ox=ch.portrait.x||0;oy=ch.portrait.y||0;img.setPointerCapture(e.pointerId);e.preventDefault();};
+    img.onpointermove=function(e){if(!drag)return;ch.portrait.x=ox+(e.clientX-sx);ch.portrait.y=oy+(e.clientY-sy);applyPortraitTransform();};
+    img.onpointerup=function(){if(drag){drag=false;markDirty();}};
+}
+document.getElementById('portraitZoom').addEventListener('input',function(){if(!ch.portrait)return;ch.portrait.scale=parseFloat(this.value);applyPortraitTransform();markDirty();});
+function pickPortrait(){document.getElementById('portraitInput').click();}
+document.getElementById('portraitInput').addEventListener('change',function(){
+    var file=this.files[0];if(!file)return;var self=this;
+    readImageFile(file,function(d){var id=uid('img');putMedia(id,d,file.name).then(function(){ch.portrait={imageId:id,scale:1,x:0,y:0};markDirty();renderPortrait();});});
+    self.value='';
+});
+function removePortrait(){
+    if(!ch.portrait)return;
+    var old=ch.portrait;ch.portrait=null;markDirty();renderPortrait();
+    toast('Портрет удалён','Отменить',function(){ch.portrait=old;markDirty();renderPortrait();});
+}
+function resetPortrait(){if(ch.portrait){ch.portrait.scale=1;ch.portrait.x=0;ch.portrait.y=0;applyPortraitTransform();document.getElementById('portraitZoom').value=1;markDirty();}}
+
+function galleryHTML(){
+    var h='<div class="ch-gallery" id="galleryGrid">';
+    ch.gallery.forEach(function(g,i){
+        h+='<div class="ch-gitem" draggable="true" data-dnd="gallery" data-idx="'+i+'">'+
+            '<img data-img="'+g.imageId+'">'+
+            (g.isMain?'<span class="ch-gmain">Основное</span>':'')+
+            '<div class="ch-hover"><button onclick="openLightbox('+i+')">Открыть</button><button onclick="changeGalleryItem('+i+')">Изменить</button><button onclick="setMainGallery('+i+')">Сделать основным</button><button onclick="removeGalleryItem('+i+')">Удалить</button></div>'+
+            '<div class="ch-gcap"><input style="width:100%;border:none;background:transparent;font-size:11px;color:var(--carob);outline:none" placeholder="Подпись..." value="'+esc(g.caption)+'" data-bind="gallery.'+i+'.caption"></div>'+
+        '</div>';
+    });
+    h+='<button class="ch-gadd" onclick="document.getElementById(\'galleryInput\').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Добавить изображения</button></div>';
+    return h;
+}
+document.getElementById('galleryInput').addEventListener('change',function(){
+    var files=this.files;var self=this;var pending=files.length;
+    for(var i=0;i<files.length;i++)(function(file){
+        readImageFile(file,function(d){var id=uid('img');putMedia(id,d,file.name).then(function(){
+            ch.gallery.push({id:uid('g'),imageId:id,caption:file.name.replace(/\.[^.]+$/,''),isMain:ch.gallery.length===0});
+            pending--;if(pending===0){markDirty();renderTabContent();}
+        });});
+    })(files[i]);
+    self.value='';
+});
+var galleryChangeIdx=-1;
+function changeGalleryItem(i){galleryChangeIdx=i;var inp=document.getElementById('itemImageInput');inp.onchange=function(){var f=inp.files[0];if(!f)return;readImageFile(f,function(d){var id=uid('img');putMedia(id,d,f.name).then(function(){ch.gallery[galleryChangeIdx].imageId=id;markDirty();renderTabContent();});});inp.value='';};inp.click();}
+function removeGalleryItem(i){
+    var old=ch.gallery[i];ch.gallery.splice(i,1);markDirty();renderTabContent();
+    toast('Изображение удалено','Отменить',function(){ch.gallery.splice(i,0,old);markDirty();renderTabContent();});
+}
+function setMainGallery(i){
+    ch.gallery.forEach(function(g,j){g.isMain=j===i;});
+    if(!ch.portrait)ch.portrait={imageId:ch.gallery[i].imageId,scale:1,x:0,y:0};
+    markDirty();renderTabContent();renderPortrait();
+}
+var lbIdx=0;
+function openLightbox(i){lbIdx=i;showLightbox();document.getElementById('lightbox').classList.add('active');}
+function showLightbox(){
+    var g=ch.gallery[lbIdx];if(!g)return;
+    document.getElementById('lbTitle').textContent='Изображение '+(lbIdx+1)+' из '+ch.gallery.length;
+    document.getElementById('lbCap').textContent=g.caption||'';
+    var img=document.getElementById('lbImg');img.removeAttribute('src');img.setAttribute('data-img',g.imageId);hydrateImages(document.getElementById('lightbox'));
+}
+function lbNav(d){lbIdx=(lbIdx+d+ch.gallery.length)%ch.gallery.length;showLightbox();}
+
+function field(label,path,ph,ta){
+    var v=getPath(ch,path)||'';
+    if(ta)return '<div class="form-field"><label>'+label+'</label><textarea class="field-input" data-bind="'+path+'" placeholder="'+esc(ph||'')+'" style="min-height:76px;resize:vertical">'+esc(v)+'</textarea></div>';
+    return '<div class="form-field"><label>'+label+'</label><input class="field-input" data-bind="'+path+'" value="'+esc(v)+'" placeholder="'+esc(ph||'')+'"></div>';
+}
+function renderTabContent(){
+    var c=document.getElementById('tabContent');
+    if(currentTab==='general')c.innerHTML=tabGeneral();
+    else if(currentTab==='appearance')c.innerHTML=tabAppearance();
+    else if(currentTab==='personality')c.innerHTML=tabPersonality();
+    else if(currentTab==='drama')c.innerHTML=tabDrama();
+    else if(currentTab==='bio')c.innerHTML=tabBio();
+    else if(currentTab==='relations')c.innerHTML=tabRelations();
+    else if(currentTab==='arc')c.innerHTML=tabArc();
+    else c.innerHTML=tabMaterials();
+    hydrateImages(c);
+}
+function tabGeneral(){
+    return '<div class="ch-card"><h3>Основная информация</h3><div class="ch-grid2">'+
+        field('Полное имя','name','Имя и фамилия')+
+        field('Альтернативные имена','altNames','Прозвища, псевдонимы...')+
+        '<div class="form-field"><label>Архетип</label><div class="ch-select-wrap">'+selectHTML('archetype','archetype',ch.archetype)+'</div></div>'+
+        field('Возраст','age','Например, 28')+
+        '<div class="form-field"><label>Пол</label><div class="ch-select-wrap">'+selectHTML('gender','gender',ch.gender)+'</div></div>'+
+        '<div class="form-field"><label>Вид / раса</label><div class="ch-select-wrap">'+selectHTML('species','species',ch.species)+'</div></div>'+
+        '<div class="form-field"><label>Статус</label><div class="ch-select-wrap">'+selectHTML('status','status',ch.status)+'</div></div>'+
+        '<div class="form-field"><label>Фракция</label><div class="ch-select-wrap">'+selectHTML('faction','faction',ch.faction)+'</div></div>'+
+        '</div><div style="margin-top:14px">'+field('Краткое описание','shortDesc','Кто этот персонаж...',true)+'</div></div>'+
+        '<div class="ch-card"><h3>Теги<span class="ch-hint">перетаскивайте для порядка</span></h3><div class="tag-row">'+tagsHTML(ch.tags,'tags','tags','Новый тег...')+'</div>'+tagSuggestions('tags','tags',ch.tags)+'</div>';
+}
+function tabAppearance(){
+    var pal='<div class="swatch-row">';
+    ch.appearance.palette.forEach(function(hex,i){pal+='<span class="swatch" style="background:'+esc(hex)+'" title="'+esc(hex)+'"><button onclick="removeSwatch('+i+')">✕</button></span>';});
+    pal+='<span class="swatch-add"><input type="color" id="swatchPick" value="#809671"><input type="text" id="swatchHex" placeholder="#HEX"><button class="ch-mini-btn" onclick="addSwatch()">+</button></span></div>';
+    return '<div class="ch-card"><h3>Внешний образ — галерея<span class="ch-hint">JPG · PNG · WEBP, можно несколько сразу</span></h3>'+galleryHTML()+'</div>'+
+        '<div class="ch-card"><h3>Параметры внешности</h3><div class="ch-grid2">'+
+        field('Рост','appearance.height','Например, 172 см')+
+        '<div class="form-field"><label>Телосложение</label><div class="ch-select-wrap">'+selectHTML('build','appearance.build',ch.appearance.build)+'</div></div>'+
+        field('Цвет глаз','appearance.eyes','Серо-зелёные...')+
+        field('Цвет волос','appearance.hair','Тёмный каштан...')+
+        '</div><div style="margin-top:14px">'+field('Одежда','appearance.clothing','Стиль, любимые вещи...',true)+field('Отличительные черты','appearance.distinctive','Что запоминается сразу...',true)+'</div></div>'+
+        '<div class="ch-card"><h3>Особенности внешности</h3><div class="tag-row">'+tagsHTML(ch.appearance.features,'features','appearance','Новая особенность...')+'</div>'+tagSuggestions('appearance','features',ch.appearance.features)+'</div>'+
+        '<div class="ch-card"><h3>Цветовая палитра персонажа</h3>'+pal+'</div>'+
+        '<div class="ch-card"><h3>Визуальные референсы</h3>'+field('Описание референсов','appearance.refs','Ссылки, настроения, ассоциации...',true)+'</div>';
+}
+function addSwatch(){
+    var hex=document.getElementById('swatchHex').value.trim()||document.getElementById('swatchPick').value;
+    if(!/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex)){alert('Введите корректный HEX, например #809671');return;}
+    ch.appearance.palette.push(hex);markDirty();renderTabContent();
+}
+function removeSwatch(i){ch.appearance.palette.splice(i,1);markDirty();renderTabContent();}
+function tabPersonality(){
+    var sc='';
+    ch.personality.scales.forEach(function(s,i){
+        sc+='<div class="scale-row"><input type="text" value="'+esc(s.left)+'" data-bind="personality.scales.'+i+'.left"><input type="range" min="0" max="100" value="'+s.value+'" data-bind="personality.scales.'+i+'.value"><input type="text" value="'+esc(s.right)+'" data-bind="personality.scales.'+i+'.right"><button class="ch-mini-btn danger" onclick="removeScale('+i+')">✕</button></div>';
+    });
+    return '<div class="ch-card"><h3>Ключевые черты характера<span class="ch-hint">✎ — описание, перетаскивание — порядок</span></h3><div class="tag-row">'+tagsHTML(ch.personality.traits,'traits','traits','+ Добавить черту...')+'</div>'+tagSuggestions('traits','traits',ch.personality.traits)+'</div>'+
+        '<div class="ch-card"><h3>Шкалы личности</h3>'+sc+'<button class="ch-mini-btn" onclick="addScale()">+ Добавить шкалу</button></div>'+
+        '<div class="ch-card"><h3>Глубина личности</h3><div class="ch-grid2">'+
+        field('Сильные стороны','personality.strengths','',true)+field('Слабые стороны','personality.weaknesses','',true)+
+        field('Страхи','personality.fears','',true)+field('Принципы','personality.principles','',true)+
+        field('Убеждения','personality.beliefs','',true)+field('Привычки','personality.habits','',true)+
+        '<div class="form-field"><label>Темперамент</label><div class="ch-select-wrap">'+selectHTML('temperament','personality.temperament',ch.personality.temperament)+'</div></div>'+
+        field('Манера поведения','personality.manner','',true)+
+        field('Отношение к власти','personality.power','',true)+field('Отношение к миру','personality.world','',true)+
+        '</div></div>';
+}
+function addScale(){ch.personality.scales.push({id:uid('sc'),left:'Полюс А',right:'Полюс Б',value:50});markDirty();renderTabContent();}
+function removeScale(i){ch.personality.scales.splice(i,1);markDirty();renderTabContent();}
+function tabDrama(){
+    return '<div class="ch-card"><h3>Ядро драматургии</h3><div class="ch-drama-cards">'+
+        '<div class="ch-drama-card"><h4>Цель</h4><textarea class="field-input" data-bind="drama.goal" placeholder="Чего персонаж хочет внешне?">'+esc(ch.drama.goal)+'</textarea></div>'+
+        '<div class="ch-drama-card pistache"><h4>Внутренняя потребность</h4><textarea class="field-input" data-bind="drama.need" placeholder="Что ему нужно на самом деле?">'+esc(ch.drama.need)+'</textarea></div>'+
+        '<div class="ch-drama-card chai"><h4>Главный страх</h4><textarea class="field-input" data-bind="drama.mainFear" placeholder="Чего он избегает любой ценой?">'+esc(ch.drama.mainFear)+'</textarea></div>'+
+        '</div><div class="ch-grid2">'+
+        field('Мотивация','drama.motivation','Почему он действует?',true)+
+        field('Внутренний конфликт','drama.innerConflict','Противоречие внутри...',true)+
+        field('Внешний конфликт','drama.outerConflict','Противостояние снаружи...',true)+
+        field('Ставки','drama.stakes','Что потеряет, если проиграет?',true)+
+        field('Секрет','drama.secret','Что скрывает от всех?',true)+
+        field('Ложное убеждение','drama.falseBelief','Во что ошибочно верит?',true)+
+        field('Точка перелома','drama.turningPoint','Момент, когда всё меняется...',true)+
+        field('Арка персонажа','drama.arc','Кем был → кем стал...',true)+
+        '</div></div>';
+}
+function tabBio(){
+    var tl='<div class="timeline-wrap">';
+    ch.bio.timeline.forEach(function(ev,i){
+        tl+='<div class="timeline-item" draggable="true" data-dnd="timeline" data-idx="'+i+'"><div class="timeline-head">'+
+            '<input type="date" value="'+esc(ev.date)+'" data-bind="bio.timeline.'+i+'.date">'+
+            '<input type="text" value="'+esc(ev.title)+'" placeholder="Название события" data-bind="bio.timeline.'+i+'.title">'+
+            '<div class="ch-select-wrap" style="min-width:140px">'+selectHTML('eventTypes','bio.timeline.'+i+'.type',ev.type)+'</div>'+
+            (ev.imageId?'<img class="arc-stage-thumb" data-img="'+ev.imageId+'" onclick="attachEventImage('+i+')">':'<span class="arc-stage-thumb-empty" onclick="attachEventImage('+i+')">+</span>')+
+            '<button class="ch-mini-btn danger" onclick="removeEvent('+i+')">✕</button></div>'+
+            '<textarea class="field-input" data-bind="bio.timeline.'+i+'.desc" placeholder="Что произошло..." style="min-height:60px;resize:vertical">'+esc(ev.desc)+'</textarea></div>';
+    });
+    tl+='</div><button class="ch-mini-btn" onclick="addEvent()">+ Добавить событие</button>';
+    return '<div class="ch-card"><h3>Прошлое</h3><div class="ch-grid2">'+
+        field('Место рождения','bio.birthplace','')+field('Семья','bio.family','',true)+
+        field('Детство','bio.childhood','',true)+field('Образование','bio.education','',true)+
+        field('Прошлые события','bio.past','',true)+field('Важные воспоминания','bio.memories','',true)+
+        field('Травматический опыт','bio.trauma','',true)+field('Предыдущие отношения','bio.prevRelations','',true)+
+        '</div></div>'+
+        '<div class="ch-card"><h3>Хронология жизни<span class="ch-hint">перетаскивайте события</span></h3>'+(ch.bio.timeline.length?tl:'<div class="ch-empty-block">Событий пока нет.<br><br><button class="ch-mini-btn" onclick="addEvent()">+ Добавить событие</button></div>')+'</div>';
+}
+function addEvent(){ch.bio.timeline.push({id:uid('ev'),date:'',title:'',type:'',desc:'',imageId:null});markDirty();renderTabContent();}
+function removeEvent(i){var old=ch.bio.timeline[i];ch.bio.timeline.splice(i,1);markDirty();renderTabContent();toast('Событие удалено','Отменить',function(){ch.bio.timeline.splice(i,0,old);markDirty();renderTabContent();});}
+function quickAddEvent(){switchTab('bio');addEvent();}
+var itemImageTarget=null;
+function attachEventImage(i){itemImageTarget={kind:'event',idx:i};document.getElementById('itemImageInput').click();}
+function attachStageImage(i){itemImageTarget={kind:'stage',idx:i};document.getElementById('itemImageInput').click();}
+document.getElementById('itemImageInput').addEventListener('change',function(){
+    var f=this.files[0];var self=this;if(!f||!itemImageTarget)return;
+    readImageFile(f,function(d){var id=uid('img');putMedia(id,d,f.name).then(function(){
+        if(itemImageTarget.kind==='event')ch.bio.timeline[itemImageTarget.idx].imageId=id;
+        if(itemImageTarget.kind==='stage')ch.arcStages[itemImageTarget.idx].imageId=id;
+        itemImageTarget=null;markDirty();renderTabContent();
+    });});
+    self.value='';
+});
+function tabArc(){
+    var h='<div class="ch-card"><h3>Сюжетная арка<span class="ch-hint">этапы можно добавлять, удалять и менять порядок</span></h3>';
+    ch.arcStages.forEach(function(s,i){
+        h+='<div class="arc-stage" draggable="true" data-dnd="arc" data-idx="'+i+'"><div class="arc-stage-head">'+
+            '<input value="'+esc(s.title)+'" data-bind="arcStages.'+i+'.title" placeholder="Название этапа">'+
+            (s.imageId?'<img class="arc-stage-thumb" data-img="'+s.imageId+'" onclick="attachStageImage('+i+')">':'<span class="arc-stage-thumb-empty" onclick="attachStageImage('+i+')" title="Изображение этапа">+</span>')+
+            '<button class="ch-mini-btn danger" onclick="removeStage('+i+')">✕</button></div>'+
+            '<div class="ch-grid2">'+
+            '<div class="form-field"><label>Состояние персонажа</label><textarea class="field-input" data-bind="arcStages.'+i+'.state" style="min-height:56px;resize:vertical">'+esc(s.state)+'</textarea></div>'+
+            '<div class="form-field"><label>Ключевое событие</label><textarea class="field-input" data-bind="arcStages.'+i+'.keyEvent" style="min-height:56px;resize:vertical">'+esc(s.keyEvent)+'</textarea></div>'+
+            '<div class="form-field"><label>Изменение характера</label><textarea class="field-input" data-bind="arcStages.'+i+'.charChange" style="min-height:56px;resize:vertical">'+esc(s.charChange)+'</textarea></div>'+
+            '<div class="form-field"><label>Изменение отношений</label><textarea class="field-input" data-bind="arcStages.'+i+'.relChange" style="min-height:56px;resize:vertical">'+esc(s.relChange)+'</textarea></div>'+
+            '</div></div>';
+    });
+    h+='<button class="ch-mini-btn" onclick="addStage()">+ Добавить этап</button></div>';
+    return h;
+}
+function addStage(){ch.arcStages.push({id:uid('st'),title:'Новый этап',state:'',keyEvent:'',charChange:'',relChange:'',imageId:null});markDirty();renderTabContent();}
+function removeStage(i){var old=ch.arcStages[i];ch.arcStages.splice(i,1);markDirty();renderTabContent();toast('Этап удалён','Отменить',function(){ch.arcStages.splice(i,0,old);markDirty();renderTabContent();});}
+
+function myRelations(){return matrixRels.filter(function(r){return r.a===ch.id||r.b===ch.id;});}
+function otherChar(r){var oid=r.a===ch.id?r.b:r.a;for(var i=0;i<matrixChars.length;i++)if(matrixChars[i].id===oid)return matrixChars[i];return {id:oid,name:'Неизвестный',initials:'??'};}
+function relCardHTML(r,compact){
+    var o=otherChar(r);
+    var h='<div class="rel-card" onclick="openRelDetail(\''+r.a+'\',\''+r.b+'\')">'+
+        '<div class="rel-avatar">'+esc(o.initials||initials(o.name))+'</div>'+
+        '<div class="rel-info"><div class="rel-name">'+esc(o.name)+'</div><div class="rel-type">'+esc(relTypeName(r.type))+(r.label?' · '+esc(r.label):'')+'</div>'+
+        (compact?'':'<div class="rel-desc">'+esc(r.desc||'')+'</div>')+'</div>';
+    if(!compact){h+='<div class="rel-bars"><div class="bar-label"><span>Доверие</span><span>'+(r.trust||0)+'%</span></div><div class="bar trust"><i style="width:'+(r.trust||0)+'%"></i></div><div class="bar-label"><span>Напряжение</span><span>'+(r.tension||0)+'%</span></div><div class="bar tension"><i style="width:'+(r.tension||0)+'%"></i></div></div>';}
+    if(r.hidden)h+='<span class="rel-badge">Скрытая</span>';
+    return h+'</div>';
+}
+function tabRelations(){
+    if(!ch.saved)return '<div class="ch-card"><div class="ch-empty-block">Сохраните персонажа, чтобы он появился в матрице и мог строить связи.<br><br><button class="btn btn-primary" onclick="saveCharacter(true)">Сохранить изменения</button></div></div>';
+    var rels=myRelations();
+    var h='<div class="ch-card"><h3>Связи персонажа<span class="ch-hint">'+rels.length+' связей</span></h3>';
+    if(rels.length){rels.forEach(function(r){h+=relCardHTML(r,false);});}
+    else h+='<div class="ch-empty-block">Связей пока нет. Создайте первую ниже или в матрице.</div>';
+    h+='<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" onclick="openRelForm()">+ Добавить связь</button><button class="btn btn-secondary" onclick="openInMatrix()">Открыть в матрице</button></div></div>';
+    h+='<div class="ch-card" id="relFormCard" style="display:none"><h3>Новая связь</h3><div class="ch-grid2">'+
+        '<div class="form-field"><label>Персонаж</label><select class="field-input" id="relOther"></select></div>'+
+        '<div class="form-field"><label>Тип отношений</label><div class="ch-select-row"><select class="field-input" id="relType"></select><button class="ch-add-val" onclick="addRelTypeInline()">+</button></div></div>'+
+        '<div class="form-field"><label>Доверие</label><input class="field-input" type="number" min="0" max="100" id="relTrust" value="50"></div>'+
+        '<div class="form-field"><label>Напряжение</label><input class="field-input" type="number" min="0" max="100" id="relTension" value="20"></div>'+
+        '</div><div style="margin-top:12px">'+
+        '<div class="form-field"><label>Краткое обозначение</label><input class="field-input" id="relLabel" placeholder="Тайный союз..."></div>'+
+        '<div class="form-field" style="margin-top:10px"><label>Описание</label><textarea class="field-input" id="relDesc" style="min-height:64px;resize:vertical"></textarea></div></div>'+
+        '<div style="margin-top:12px;display:flex;gap:10px"><button class="btn btn-primary" onclick="createRelation()">Создать связь</button><button class="btn btn-secondary" onclick="document.getElementById(\'relFormCard\').style.display=\'none\'">Отмена</button></div></div>';
+    return h;
+}
+function openRelForm(){
+    var card=document.getElementById('relFormCard');card.style.display='block';
+    var sel=document.getElementById('relOther');sel.innerHTML='';
+    matrixChars.forEach(function(c){if(c.id!==ch.id)sel.innerHTML+='<option value="'+c.id+'">'+esc(c.name)+'</option>';});
+    fillRelTypeSelect(document.getElementById('relType'));
+    if(!sel.options.length)alert('В матрице пока нет других персонажей. Создайте их на этой странице или в матрице.');
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function fillRelTypeSelect(sel){sel.innerHTML='';relTypes().forEach(function(t){sel.innerHTML+='<option value="'+t.id+'">'+esc(t.name)+'</option>';});}
+function addRelTypeInline(){
+    var n=prompt('Название нового типа отношений:');if(!n||!n.trim())return;
+    var id='type_'+Date.now();matrixTypes.push({id:n.trim()?id:id,name:n.trim(),color:'#809671'});setLS('matrixCustomTypes',matrixTypes);
+    var sel=document.getElementById('relType');fillRelTypeSelect(sel);sel.value=id;
+}
+function createRelation(){
+    var other=document.getElementById('relOther').value;
+    if(!other){alert('Выберите персонажа');return;}
+    matrixRels.push({a:ch.id,b:other,type:document.getElementById('relType').value,label:document.getElementById('relLabel').value.trim(),trust:parseInt(document.getElementById('relTrust').value)||0,tension:parseInt(document.getElementById('relTension').value)||0,desc:document.getElementById('relDesc').value.trim(),hidden:false,important:false});
+    setLS('matrixRelations',matrixRels);renderTabContent();renderAside();toast('Связь создана');
+}
+var relDetailKey=null;
+function openRelDetail(a,b){
+    relDetailKey={a:a,b:b};
+    var r=null;for(var i=0;i<matrixRels.length;i++)if((matrixRels[i].a===a&&matrixRels[i].b===b)||(matrixRels[i].a===b&&matrixRels[i].b===a))r=matrixRels[i];
+    if(!r)return;
+    var o=otherChar(r);
+    document.getElementById('relModalTitle').textContent=(ch.name||'Персонаж')+' × '+o.name;
+    document.getElementById('relModalBody').innerHTML=
+        '<div class="form-field"><label>Тип отношений</label><div class="ch-select-row"><select class="field-input" id="rdType"></select><button class="ch-add-val" onclick="addRelTypeDetail()">+</button></div></div>'+
+        '<div class="form-field"><label>Краткое обозначение</label><input class="field-input" id="rdLabel" value="'+esc(r.label||'')+'"></div>'+
+        '<div class="ch-grid2"><div class="form-field"><label>Доверие</label><input class="field-input" type="number" min="0" max="100" id="rdTrust" value="'+(r.trust||0)+'"></div>'+
+        '<div class="form-field"><label>Напряжение</label><input class="field-input" type="number" min="0" max="100" id="rdTension" value="'+(r.tension||0)+'"></div></div>'+
+        '<div class="form-field"><label>Описание</label><textarea class="field-input" id="rdDesc" style="min-height:80px;resize:vertical">'+esc(r.desc||'')+'</textarea></div>'+
+        '<label class="checkbox-field"><input type="checkbox" id="rdHidden"'+(r.hidden?' checked':'')+'> Скрытая связь</label>';
+    fillRelTypeSelect(document.getElementById('rdType'));
+    document.getElementById('rdType').value=r.type;
+    document.getElementById('relModal').classList.add('active');
+}
+function addRelTypeDetail(){
+    var n=prompt('Название нового типа отношений:');if(!n||!n.trim())return;
+    var id='type_'+Date.now();matrixTypes.push({id:id,name:n.trim(),color:'#809671'});setLS('matrixCustomTypes',matrixTypes);
+    fillRelTypeSelect(document.getElementById('rdType'));document.getElementById('rdType').value=id;
+}
+function saveRelDetail(){
+    if(!relDetailKey)return;
+    for(var i=0;i<matrixRels.length;i++){var r=matrixRels[i];
+        if((r.a===relDetailKey.a&&r.b===relDetailKey.b)||(r.a===relDetailKey.b&&r.b===relDetailKey.a)){
+            r.type=document.getElementById('rdType').value;r.label=document.getElementById('rdLabel').value.trim();
+            r.trust=parseInt(document.getElementById('rdTrust').value)||0;r.tension=parseInt(document.getElementById('rdTension').value)||0;
+            r.desc=document.getElementById('rdDesc').value.trim();r.hidden=document.getElementById('rdHidden').checked;break;}}
+    setLS('matrixRelations',matrixRels);closeModal('relModal');renderTabContent();renderAside();toast('Связь обновлена');
+}
+function openInMatrix(){
+    saveCharacter(false);
+    localStorage.setItem('matrixFocusCell',JSON.stringify(relDetailKey||{a:ch.id,b:null}));
+    window.location.href='matrix.html';
+}
+
+function tabMaterials(){
+    var h='<div class="ch-card"><h3>Материалы персонажа<span class="ch-hint">изображения, документы, заметки</span></h3>'+
+        '<div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><button class="btn btn-primary" onclick="document.getElementById(\'materialInput\').click()">+ Загрузить файлы</button><button class="btn btn-secondary" onclick="addNoteMaterial()">+ Заметка</button></div><div class="mat-grid">';
+    ch.materials.forEach(function(m,i){
+        h+='<div class="mat-item"><div class="mat-preview">'+(m.imageId?'<img data-img="'+m.imageId+'">':(m.kind==='note'?'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>':'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'))+'</div>'+
+            '<div class="mat-body"><div class="mat-name">'+esc(m.name)+'</div>'+
+            '<div class="ch-select-wrap">'+selectHTML('materialCategories','materials.'+i+'.category',m.category)+'</div>'+
+            (m.kind==='note'?'<textarea class="field-input" data-bind="materials.'+i+'.text" style="margin-top:8px">'+esc(m.text||'')+'</textarea>':'')+
+            '<div class="mat-actions">'+(m.fileData?'<button class="ch-mini-btn" onclick="downloadMaterial('+i+')">Скачать</button>':'')+'<button class="ch-mini-btn danger" onclick="removeMaterial('+i+')">Удалить</button></div></div></div>';
+    });
+    if(!ch.materials.length)h+='<div class="ch-empty-block" style="grid-column:1/-1">Материалов пока нет. Загрузите файлы или создайте заметку.</div>';
+    return h+'</div></div>';
+}
+document.getElementById('materialInput').addEventListener('change',function(){
+    var files=this.files;var self=this;
+    for(var i=0;i<files.length;i++)(function(f){
+        var isImg=/^image\//.test(f.type);
+        var store=function(d){var id=uid('mat');putMedia(id,d,f.name).then(function(){
+            ch.materials.push({id:uid('m'),kind:isImg?'image':'file',name:f.name,category:'',imageId:isImg?id:null,fileData:isImg?null:d,fileName:f.name});
+            markDirty();renderTabContent();
+        });};
+        if(isImg)readImageFile(f,store);
+        else{if(f.size>4*1024*1024){alert('Файл «'+f.name+'» больше 4 МБ и не был добавлен.');return;}readAnyFile(f,store);}
+    })(files[i]);
+    self.value='';
+});
+function addNoteMaterial(){ch.materials.push({id:uid('m'),kind:'note',name:'Заметка',category:'Заметки',text:''});markDirty();renderTabContent();}
+function removeMaterial(i){var old=ch.materials[i];ch.materials.splice(i,1);markDirty();renderTabContent();toast('Материал удалён','Отменить',function(){ch.materials.splice(i,0,old);markDirty();renderTabContent();});}
+function downloadMaterial(i){var m=ch.materials[i];getMedia(m.imageId).then(function(d){var data=m.fileData||d;if(!data)return;var a=document.createElement('a');a.href=data;a.download=m.fileName||m.name;a.click();});}
+
+function renderAside(){
+    var ar=document.getElementById('asideRelations');
+    var rels=myRelations();
+    ar.innerHTML=rels.length?rels.slice(0,5).map(function(r){return relCardHTML(r,true);}).join(''):'<div style="font-size:12px;color:var(--text-muted)">Связей пока нет.</div>';
+    var an=document.getElementById('asideNotes');
+    an.innerHTML=ch.notes.map(function(n,i){return '<div class="ch-note">'+esc(n.text)+'<div class="ch-note-date">'+new Date(n.date).toLocaleDateString('ru-RU')+'</div><button onclick="removeNote('+i+')">✕</button></div>';}).join('')||'<div style="font-size:12px;color:var(--text-muted)">Заметок пока нет.</div>';
+}
+function addNote(){var inp=document.getElementById('noteInput');if(!inp.value.trim())return;ch.notes.unshift({id:uid('n'),text:inp.value.trim(),date:Date.now()});inp.value='';markDirty();renderAside();}
+function removeNote(i){ch.notes.splice(i,1);markDirty();renderAside();}
+
+var libDeletePending=null;
+function openLibrary(){
+    var body=document.getElementById('libraryBody');var h='';
+    Object.keys(LIB_LABELS).forEach(function(key){
+        h+='<div class="lib-group"><h4>'+LIB_LABELS[key]+'</h4>';
+        (libraries[key]||[]).forEach(function(item){
+            h+='<div class="lib-row"><input value="'+esc(item.name)+'" onchange="renameLib(\''+key+'\',\''+item.id+'\',this.value)"><button class="ch-mini-btn danger" onclick="tryLibDelete(\''+key+'\',\''+item.id+'\')">✕</button></div>';
+        });
+        h+='<div class="lib-row"><input placeholder="Новое значение..." id="libNew_'+key+'"><button class="ch-mini-btn" onclick="libAddFromManager(\''+key+'\')">+</button></div></div>';
+    });
+    body.innerHTML=h;
+    document.getElementById('libraryModal').classList.add('active');
+}
+function libAddFromManager(key){var inp=document.getElementById('libNew_'+key);if(libAdd(key,inp.value.trim(),'')){openLibrary();renderTabContent();renderProfileSelects();}}
+function renameLib(key,id,val){
+    var arr=libraries[key]||[];
+    for(var i=0;i<arr.length;i++)if(arr[i].id===id){arr[i].name=val.trim();break;}
+    setLS('narraLibraries',libraries);renderTabContent();renderProfileSelects();
+}
+function usageCount(key,name){
+    var n=0;
+    characters.forEach(function(c){
+        var fields={role:[c.role],archetype:[c.archetype],gender:[c.gender],species:[c.species],status:[c.status],faction:[c.faction],temperament:[c.personality.temperament],build:[c.appearance.build],tags:c.tags,appearance:c.appearance.features,traits:c.personality.traits.map(function(t){return t.name;}),materialCategories:c.materials.map(function(m){return m.category;}),eventTypes:c.bio.timeline.map(function(e){return e.type;})};
+        (fields[key]||[]).forEach(function(v){if(v===name)n++;});
+    });
+    return n;
+}
+function tryLibDelete(key,id){
+    var arr=libraries[key]||[];var item=null;
+    for(var i=0;i<arr.length;i++)if(arr[i].id===id)item=arr[i];
+    if(!item)return;
+    var used=usageCount(key,item.name);
+    if(used>0){
+        libDeletePending={key:key,id:id};
+        document.getElementById('usageText').textContent='Значение «'+item.name+'» используется в '+used+' записях персонажей. Оно будет удалено только из списка выбора — существующие записи сохранят это значение.';
+        document.getElementById('usageModal').classList.add('active');
+    }else{
+        libraries[key]=arr.filter(function(x){return x.id!==id;});
+        setLS('narraLibraries',libraries);openLibrary();renderTabContent();renderProfileSelects();
+    }
+}
+function confirmLibDelete(){
+    if(!libDeletePending)return;
+    libraries[libDeletePending.key]=(libraries[libDeletePending.key]||[]).filter(function(x){return x.id!==libDeletePending.id;});
+    setLS('narraLibraries',libraries);libDeletePending=null;
+    closeModal('usageModal');openLibrary();renderTabContent();renderProfileSelects();
+}
+
+var dnd=null;
+document.addEventListener('dragstart',function(e){
+    var el=e.target.closest('[data-dnd]');if(!el)return;
+    dnd={group:el.getAttribute('data-dnd'),idx:parseInt(el.getAttribute('data-idx'))};
+    e.dataTransfer.effectAllowed='move';
+});
+document.addEventListener('dragover',function(e){if(e.target.closest('[data-dnd]'))e.preventDefault();});
+document.addEventListener('drop',function(e){
+    var el=e.target.closest('[data-dnd]');if(!el||!dnd)return;e.preventDefault();
+    var g=el.getAttribute('data-dnd'),to=parseInt(el.getAttribute('data-idx'));
+    if(g!==dnd.group||to===dnd.idx){dnd=null;return;}
+    var arr=g==='gallery'?ch.gallery:g==='traits'?ch.personality.traits:g==='tags'?ch.tags:g==='features'?ch.appearance.features:g==='arc'?ch.arcStages:g==='timeline'?ch.bio.timeline:null;
+    if(arr){var item=arr.splice(dnd.idx,1)[0];arr.splice(to,0,item);markDirty();renderTabContent();renderGeneralTags();}
+    dnd=null;
+});
+
+document.addEventListener('input',function(e){
+    var b=e.target.getAttribute('data-bind');if(!b)return;
+    if(e.target.tagName==='SELECT'&&e.target.value==='__other__'){openOtherInput(e.target);return;}
+    var val=e.target.type==='checkbox'?e.target.checked:(e.target.type==='range'||e.target.type==='number'?parseFloat(e.target.value)||0:e.target.value);
+    setPath(ch,b,val);
+    if(b==='name'){document.getElementById('crumbName').textContent=val||'Новый персонаж';}
+    markDirty();
+});
+document.addEventListener('change',function(e){
+    var b=e.target.getAttribute('data-bind');if(!b)return;
+    if(e.target.tagName==='SELECT'&&e.target.value==='__other__'){openOtherInput(e.target);return;}
+    setPath(ch,b,e.target.value);markDirty();
+});
+
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+var overlays=document.querySelectorAll('.modal-overlay');
+for(var i=0;i<overlays.length;i++)(function(o){o.onclick=function(e){if(e.target===o)o.classList.remove('active');};})(overlays[i]);
+
+function renderAll(){
+    document.getElementById('chName').value=ch.name||'';
+    document.querySelector('[data-bind="shortDesc"]').value=ch.shortDesc||'';
+    document.getElementById('crumbName').textContent=ch.name||'Новый персонаж';
+    document.getElementById('saveState').textContent=ch.saved?'Сохранено':'Черновик';
+    document.getElementById('saveState').className='ch-save-state'+(ch.saved?' ok':'');
+    renderRoster();renderProfileSelects();renderGeneralTags();renderPortrait();renderTabs();renderTabContent();renderAside();
+}
+renderAll();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>

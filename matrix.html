@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Матрица взаимоотношений — NARRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <svg class="logo-star" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+            </svg>
+            <span class="logo-text">NARRA</span>
+        </div>
+
+        <div class="nav-section">
+            <a href="index.html" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Главная
+            </a>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('Проекты')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                Проекты
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Мир</div>
+            <a href="character.html" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Персонажи
+            </a>
+            <a href="matrix.html" class="nav-link active">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg>
+                Матрица
+            </a>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('Лор')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                Лор
+            </a>
+            <a href="locations.html" class="nav-link">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+                Мир
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">История</div>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('События')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                События
+            </a>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('Арт')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                Арт
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Система</div>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('Настройки')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Настройки
+            </a>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showComingSoon('Помощь')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Помощь
+            </a>
+        </div>
+
+        <div class="sidebar-template">
+            <div class="template-label">Новый шаблон</div>
+            <div class="template-title">для построения миров</div>
+            <div class="template-arrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </div>
+        </div>
+    </aside>
+
+    <div class="matrix-main">
+        <div class="matrix-topbar">
+            <div class="top-bar-row">
+                <div class="breadcrumbs">
+                    <a href="index.html">Проекты</a>
+                    <span class="sep">›</span>
+                    <a href="index.html">Безымянный мир</a>
+                    <span class="sep">›</span>
+                    <span class="current">Матрица отношений</span>
+                </div>
+                <div class="top-actions">
+                    <button class="icon-btn" title="Поиск" onclick="focusSearch()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                    </button>
+                    <div class="avatar-btn">АМ</div>
+                </div>
+            </div>
+
+            <div class="matrix-header">
+                <div class="matrix-header-text">
+                    <h1>Матрица взаимоотношений</h1>
+                    <p>Исследуйте связи между персонажами, отслеживайте конфликты, союзы и изменения отношений.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openAddCharacterModal()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Добавить персонажа
+                    </button>
+                    <button class="btn btn-secondary" id="addRelationBtn" onclick="openAddRelationFromToolbar()" disabled title="Сначала добавьте хотя бы двух персонажей">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Добавить связь
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportMatrix()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Экспортировать
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="filters-row" id="filtersRow">
+                <button class="filter-chip active" data-filter="all">Все связи</button>
+                <button class="filter-chip" data-filter="friendship">Дружба</button>
+                <button class="filter-chip" data-filter="romance">Романтика</button>
+                <button class="filter-chip" data-filter="enmity">Вражда</button>
+                <button class="filter-chip" data-filter="alliance">Союз</button>
+                <button class="filter-chip" data-filter="family">Семья</button>
+                <button class="filter-chip" data-filter="neutral">Нейтральные</button>
+                <button class="filter-chip" data-filter="secret">Скрытые</button>
+                <button class="filter-chip" onclick="openAddTypeModal()" style="background: transparent; border-style: dashed;">+ Тип</button>
+            </div>
+
+            <div class="toolbar-bottom">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+                    <input type="text" id="searchInput" placeholder="Поиск персонажа...">
+                </div>
+
+                <div class="stats">
+                    <strong id="statChars">0</strong> персонажей
+                    <span style="margin: 0 6px; opacity: 0.4;">•</span>
+                    <strong id="statRels">0</strong> связей
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="matrix-wrapper" id="matrixWrapper"></div>
+
+            <aside class="side-panel" id="sidePanel">
+                <div id="sidePanelContent"></div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="addCharModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Добавить персонажа</h2>
+            <button class="panel-close" onclick="closeModal('addCharModal')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-field">
+                <label>Имя</label>
+                <input type="text" id="newCharName" placeholder="Например, Алиса Воронова">
+            </div>
+            <div class="form-field">
+                <label>Роль / Краткое описание</label>
+                <input type="text" id="newCharRole" placeholder="Например, Главная героиня">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addCharModal')">Отмена</button>
+            <button class="btn btn-primary" onclick="saveNewCharacter()">Добавить</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="addTypeModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Новый тип связи</h2>
+            <button class="panel-close" onclick="closeModal('addTypeModal')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-field">
+                <label>Название типа</label>
+                <input type="text" id="newTypeName" placeholder="Например, Наставничество">
+            </div>
+            <div class="form-field">
+                <label>Цвет</label>
+                <input type="color" id="newTypeColor" value="#809671">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addTypeModal')">Отмена</button>
+            <button class="btn btn-primary" onclick="saveNewType()">Добавить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+var defaultTypes = [
+    { id: 'friendship', name: 'Дружба', color: '#809671' },
+    { id: 'alliance', name: 'Союз', color: '#B3B792' },
+    { id: 'romance', name: 'Романтика', color: '#D2AB80' },
+    { id: 'enmity', name: 'Вражда', color: '#725C3A' },
+    { id: 'neutral', name: 'Нейтральные', color: '#E5E0D8' },
+    { id: 'family', name: 'Семья', color: '#A87B5C' },
+    { id: 'secret', name: 'Скрытая', color: '#6B5B7F' }
+];
+
+var customTypes = [];
+var allTypes = defaultTypes.slice();
+var characters = [];
+var relations = [];
+var currentFilter = 'all';
+var searchQuery = '';
+var selectedCell = null;
+var editingRelation = null;
+
+var trashIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>';
+
+var centerIllustrationSVG = '<svg width="320" height="220" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="110" rx="140" ry="60" stroke="#B3B792" stroke-width="0.8" opacity="0.4" fill="none" transform="rotate(-15 160 110)"/><ellipse cx="160" cy="110" rx="120" ry="50" stroke="#D2AB80" stroke-width="0.8" opacity="0.3" fill="none" transform="rotate(10 160 110)"/><path d="M60 50 L62 46 L64 50 L68 52 L64 54 L62 58 L60 54 L56 52 Z" fill="#D2AB80" opacity="0.6"/><path d="M260 70 L261.5 67 L263 70 L266 71.5 L263 73 L261.5 76 L260 73 L257 71.5 Z" fill="#809671" opacity="0.6"/><path d="M80 170 L81 168 L82 170 L84 171 L82 172 L81 174 L80 172 L78 171 Z" fill="#B3B792" opacity="0.6"/><g transform="translate(90, 60) rotate(-12)"><rect width="100" height="130" rx="6" fill="#E5D2B8" opacity="0.7"/><rect x="8" y="8" width="84" height="84" rx="4" fill="#FFFFFF" opacity="0.5"/><circle cx="50" cy="45" r="20" fill="#B3B792" opacity="0.4"/><path d="M25 80 Q 50 65 75 80 L 75 92 Q 50 98 25 92 Z" fill="#B3B792" opacity="0.3"/></g><g transform="translate(130, 55) rotate(8)"><rect width="100" height="130" rx="6" fill="#E5E0D8" opacity="0.85"/><rect x="8" y="8" width="84" height="84" rx="4" fill="#FFFFFF" opacity="0.6"/><circle cx="50" cy="45" r="20" fill="#809671" opacity="0.35"/><path d="M25 80 Q 50 65 75 80 L 75 92 Q 50 98 25 92 Z" fill="#809671" opacity="0.25"/></g><g transform="translate(155, 65) rotate(4)"><rect width="100" height="130" rx="6" fill="#FFFFFF" stroke="#E0D8CC" stroke-width="1.5"/><rect x="8" y="8" width="84" height="84" rx="4" fill="#FAF7F2"/><circle cx="50" cy="40" r="14" fill="#809671" opacity="0.35"/><path d="M28 78 Q 50 62 72 78 L 72 92 Q 50 98 28 92 Z" fill="#809671" opacity="0.3"/><circle cx="82" cy="108" r="14" fill="#809671"/><path d="M75 108 L89 108 M82 101 L82 115" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/></g></svg>';
+
+var panelStarSVG = '<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 4 L27 15 L38 18 L27 21 L24 32 L21 21 L10 18 L21 15 Z" fill="#809671" opacity="0.7"/><path d="M24 20 L25.5 25 L30 26.5 L25.5 28 L24 33 L22.5 28 L18 26.5 L22.5 25 Z" fill="#809671" opacity="0.5"/><circle cx="38" cy="10" r="2" fill="#D2AB80" opacity="0.6"/><circle cx="10" cy="38" r="1.5" fill="#B3B792" opacity="0.5"/></svg>';
+
+var landscapeSVG = '<svg width="340" height="220" viewBox="0 0 340 220" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="340" height="220" fill="#FAF7F2"/><path d="M0 140 Q 40 110 80 125 Q 120 100 160 120 Q 200 95 240 115 Q 280 100 320 120 L 340 115 L 340 220 L 0 220 Z" fill="#E5E0D8" opacity="0.5"/><path d="M0 160 Q 50 140 100 155 Q 150 135 200 150 Q 250 130 300 148 L 340 145 L 340 220 L 0 220 Z" fill="#B3B792" opacity="0.35"/><path d="M0 180 Q 70 165 140 175 Q 200 160 260 172 Q 300 165 340 175 L 340 220 L 0 220 Z" fill="#809671" opacity="0.3"/><path d="M0 200 Q 80 190 170 198 Q 250 188 340 198 L 340 220 L 0 220 Z" fill="#809671" opacity="0.4"/><g transform="translate(140, 75)"><rect x="10" y="50" width="60" height="20" fill="#B3B792" opacity="0.7"/><rect x="15" y="25" width="12" height="30" fill="#B3B792" opacity="0.75"/><path d="M13 25 L21 15 L29 25 Z" fill="#809671" opacity="0.8"/><rect x="35" y="10" width="14" height="45" fill="#B3B792" opacity="0.8"/><path d="M33 10 L42 -2 L51 10 Z" fill="#809671" opacity="0.85"/><rect x="55" y="30" width="12" height="25" fill="#B3B792" opacity="0.75"/><path d="M53 30 L61 22 L69 30 Z" fill="#809671" opacity="0.8"/><rect x="19" y="32" width="3" height="5" fill="#D2AB80" opacity="0.7"/><rect x="40" y="20" width="4" height="6" fill="#D2AB80" opacity="0.8"/><rect x="40" y="32" width="4" height="6" fill="#D2AB80" opacity="0.8"/><rect x="59" y="38" width="3" height="5" fill="#D2AB80" opacity="0.7"/><line x1="42" y1="-2" x2="42" y2="-12" stroke="#809671" stroke-width="1" opacity="0.8"/><path d="M42 -12 L50 -10 L42 -8 Z" fill="#D2AB80" opacity="0.8"/></g><circle cx="280" cy="50" r="18" fill="#E5D2B8" opacity="0.6"/><circle cx="60" cy="40" r="1.5" fill="#D2AB80" opacity="0.6"/><circle cx="100" cy="30" r="1" fill="#809671" opacity="0.5"/><circle cx="200" cy="35" r="1" fill="#B3B792" opacity="0.5"/><path d="M150 25 L151 23 L152 25 L154 26 L152 27 L151 29 L150 27 L148 26 Z" fill="#D2AB80" opacity="0.5"/></svg>';
+
+function showComingSoon(name) {
+    alert('Раздел «' + name + '» находится в разработке и скоро будет доступен.');
+}
+
+function focusSearch() {
+    var input = document.getElementById('searchInput');
+    if (input) input.focus();
+}
+
+function panelShell() {
+    var sp = document.getElementById('sidePanel');
+    var sc = document.getElementById('sidePanelContent');
+    sp.style.maxHeight = 'calc(100vh - 200px)';
+    sp.style.height = 'auto';
+    sc.style.display = 'flex';
+    sc.style.flexDirection = 'column';
+    sc.style.flex = '1';
+    sc.style.minHeight = '0';
+    sc.style.overflow = 'hidden';
+}
+
+function init() {
+    loadData();
+    render();
+    setupFilters();
+    setupSearch();
+    panelShell();
+    renderSidePanelEmpty();
+}
+
+function loadData() {
+    try {
+        var savedChars = localStorage.getItem('matrixCharacters');
+        var savedRels = localStorage.getItem('matrixRelations');
+        var savedTypes = localStorage.getItem('matrixCustomTypes');
+
+        if (savedChars) {
+            characters = JSON.parse(savedChars).filter(function(c) {
+                return c && c.id && c.name && String(c.name).trim() !== '';
+            });
+        } else { characters = []; }
+
+        if (savedRels) {
+            relations = JSON.parse(savedRels).filter(function(r) {
+                return r && r.a && r.b && r.type;
+            });
+        } else { relations = []; }
+
+        customTypes = savedTypes ? JSON.parse(savedTypes) : [];
+        allTypes = defaultTypes.concat(customTypes);
+    } catch (e) {
+        characters = [];
+        relations = [];
+        customTypes = [];
+        allTypes = defaultTypes.slice();
+    }
+}
+
+function saveData() {
+    try {
+        localStorage.setItem('matrixCharacters', JSON.stringify(characters));
+        localStorage.setItem('matrixRelations', JSON.stringify(relations));
+        localStorage.setItem('matrixCustomTypes', JSON.stringify(customTypes));
+    } catch (e) { console.error('Ошибка сохранения:', e); }
+}
+
+function updateStats() {
+    document.getElementById('statChars').textContent = characters.length;
+    document.getElementById('statRels').textContent = relations.length;
+
+    var addRelBtn = document.getElementById('addRelationBtn');
+    if (addRelBtn) {
+        addRelBtn.disabled = characters.length < 2;
+        addRelBtn.title = characters.length < 2 ? 'Сначала добавьте хотя бы двух персонажей' : '';
+    }
+}
+
+function render() {
+    updateStats();
+    var wrapper = document.getElementById('matrixWrapper');
+
+    if (characters.length === 0) {
+        wrapper.innerHTML = renderEmptyState();
+    } else if (relations.length === 0) {
+        wrapper.innerHTML = renderPartialState();
+    } else {
+        wrapper.innerHTML = renderFullTable();
+    }
+    setupCellClicks();
+    setupDeleteCharButtons();
+}
+
+function renderEmptyState() {
+    return '<div class="empty-table-area">' +
+        '<div class="empty-table-header">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18"></rect><path d="M3 9h18"></path><path d="M9 3v18"></path></svg>' +
+            'Персонажи ↓' +
+        '</div>' +
+        '<div class="empty-table-body">' +
+            '<div class="center-empty">' +
+                '<div class="empty-illustration">' + centerIllustrationSVG + '</div>' +
+                '<h2>Пока здесь нет персонажей</h2>' +
+                '<p>Добавьте персонажей, чтобы начать работу с матрицей взаимоотношений.</p>' +
+                '<button class="btn btn-primary" onclick="openAddCharacterModal()" style="padding: 14px 28px; font-size: 14px;">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>' +
+                    'Добавить персонажа' +
+                '</button>' +
+            '</div>' +
+        '</div>' +
+    '</div>';
+}
+
+function renderPartialState() {
+    var hint = '<div class="hint-bar">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>' +
+        '<span>Создайте первую связь, чтобы начать заполнять матрицу. Нажмите на любую ячейку пересечения персонажей.</span>' +
+    '</div>';
+    return hint + renderFullTable();
+}
+
+function renderFullTable() {
+    var html = '<div class="matrix-table-wrap"><table class="matrix-table"><thead><tr>';
+    html += '<th><div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Персонажи ↓</div></th>';
+
+    for (var i = 0; i < characters.length; i++) {
+        var c = characters[i];
+        var name = c.name || 'Без имени';
+        var role = c.role || '';
+        var initials = c.initials || String(name).substring(0, 2).toUpperCase();
+
+        html += '<th><div class="char-header">' +
+            '<div class="char-avatar">' + initials + '</div>' +
+            '<div class="char-info">' +
+                '<div class="char-name">' + name + '</div>' +
+                (role ? '<div class="char-role">' + role + '</div>' : '') +
+            '</div>' +
+            '<button class="delete-char-btn" data-char-id="' + c.id + '" title="Удалить">' + trashIcon + '</button>' +
+        '</div></th>';
+    }
+
+    html += '</tr></thead><tbody>';
+
+    for (var i = 0; i < characters.length; i++) {
+        var charA = characters[i];
+        var nameA = charA.name || 'Без имени';
+        var roleA = charA.role || '';
+        var initialsA = charA.initials || String(nameA).substring(0, 2).toUpperCase();
+
+        html += '<tr><th><div class="char-header">' +
+            '<div class="char-avatar">' + initialsA + '</div>' +
+            '<div class="char-info">' +
+                '<div class="char-name">' + nameA + '</div>' +
+                (roleA ? '<div class="char-role">' + roleA + '</div>' : '') +
+            '</div>' +
+            '<button class="delete-char-btn" data-char-id="' + charA.id + '" title="Удалить">' + trashIcon + '</button>' +
+        '</div></th>';
+
+        for (var j = 0; j < characters.length; j++) {
+            var charB = characters[j];
+
+            if (i === j) {
+                html += '<td class="cell self"><div class="cell-content" style="align-items: center; justify-content: center;"><span style="color: var(--text-muted); font-size: 18px;">—</span></div></td>';
+            } else {
+                var rel = findRelation(charA.id, charB.id);
+                var cellClass = 'cell';
+                if (rel) cellClass += ' type-' + rel.type;
+                if (!applyFilters(rel, charA, charB)) cellClass += ' dimmed';
+
+                html += '<td class="' + cellClass + '" data-a="' + charA.id + '" data-b="' + charB.id + '">';
+
+                if (rel) {
+                    var type = getTypeById(rel.type);
+                    html += '<div class="cell-content">' +
+                        '<div class="cell-type"><span class="cell-marker" style="background: ' + (type ? type.color : 'var(--almond)') + ';"></span>' + (type ? type.name : '—') + '</div>' +
+                        '<div class="cell-label">↑ ' + (rel.trust || 0) + '%</div>' +
+                    '</div>';
+                } else {
+                    html += '<div class="cell-content" style="align-items: center; justify-content: center;"><span style="color: var(--text-muted); font-size: 11px;">Создать связь</span></div>';
+                }
+                html += '</td>';
+            }
+        }
+        html += '</tr>';
+    }
+
+    html += '</tbody></table></div>';
+    return html;
+}
+
+function setupCellClicks() {
+    var cells = document.querySelectorAll('.cell:not(.self)');
+    for (var i = 0; i < cells.length; i++) {
+        (function(cell) {
+            cell.onclick = function(e) {
+                if (e.target.closest('.delete-char-btn')) return;
+                var charA = getCharacterById(cell.getAttribute('data-a'));
+                var charB = getCharacterById(cell.getAttribute('data-b'));
+                if (charA && charB) openCell(charA, charB);
+            };
+        })(cells[i]);
+    }
+}
+
+function setupDeleteCharButtons() {
+    var btns = document.querySelectorAll('.delete-char-btn');
+    for (var i = 0; i < btns.length; i++) {
+        (function(btn) {
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                deleteCharacter(btn.getAttribute('data-char-id'));
+            };
+        })(btns[i]);
+    }
+}
+
+function findRelation(idA, idB) {
+    for (var i = 0; i < relations.length; i++) {
+        var r = relations[i];
+        if ((r.a === idA && r.b === idB) || (r.a === idB && r.b === idA)) return r;
+    }
+    return null;
+}
+
+function getCharacterById(id) {
+    for (var i = 0; i < characters.length; i++) {
+        if (characters[i].id === id) return characters[i];
+    }
+    return null;
+}
+
+function getTypeById(id) {
+    for (var i = 0; i < allTypes.length; i++) {
+        if (allTypes[i].id === id) return allTypes[i];
+    }
+    return null;
+}
+
+function applyFilters(rel, charA, charB) {
+    if (searchQuery) {
+        var q = searchQuery.toLowerCase();
+        if ((charA.name || '').toLowerCase().indexOf(q) === -1 && (charB.name || '').toLowerCase().indexOf(q) === -1) return false;
+    }
+    if (currentFilter === 'all') return true;
+    if (!rel) return false;
+    return rel.type === currentFilter;
+}
+
+function setupFilters() {
+    var chips = document.querySelectorAll('#filtersRow .filter-chip[data-filter]');
+    for (var i = 0; i < chips.length; i++) {
+        (function(chip) {
+            chip.onclick = function() {
+                for (var k = 0; k < chips.length; k++) chips[k].classList.remove('active');
+                chip.classList.add('active');
+                currentFilter = chip.getAttribute('data-filter');
+                render();
+            };
+        })(chips[i]);
+    }
+}
+
+function setupSearch() {
+    document.getElementById('searchInput').oninput = function() {
+        searchQuery = this.value;
+        render();
+    };
+}
+
+function renderSidePanelEmpty() {
+    panelShell();
+    document.getElementById('sidePanelContent').innerHTML =
+        '<div class="panel-empty" style="flex:1;min-height:0;overflow-y:auto;">' +
+            '<div class="panel-empty-star">' + panelStarSVG + '</div>' +
+            '<h3>Выберите связь</h3>' +
+            '<p>Нажмите на ячейку таблицы, чтобы увидеть подробности о взаимоотношениях между персонажами.</p>' +
+        '</div>' +
+        '<div class="panel-landscape" style="flex-shrink:0;">' + landscapeSVG + '</div>';
+}
+
+function openCell(charA, charB) {
+    var rel = findRelation(charA.id, charB.id);
+    selectedCell = { a: charA, b: charB, rel: rel };
+    editingRelation = rel;
+
+    panelShell();
+    document.getElementById('sidePanelContent').innerHTML = renderPanelContent(charA, charB, rel);
+    setupAutoResize();
+    setupPanelDeleteButtons();
+}
+
+function renderPanelContent(charA, charB, rel) {
+    var nameA = charA.name || 'Без имени';
+    var nameB = charB.name || 'Без имени';
+    var initA = charA.initials || String(nameA).substring(0, 2).toUpperCase();
+    var initB = charB.initials || String(nameB).substring(0, 2).toUpperCase();
+
+    var html = '<div class="panel-header" style="flex-shrink:0;">' +
+        '<div>' +
+            '<h2>' + String(nameA).split(' ')[0] + ' × ' + String(nameB).split(' ')[0] + '</h2>' +
+            '<div class="panel-subtitle">' + (rel ? 'Редактирование связи' : 'Создание новой связи') + '</div>' +
+        '</div>' +
+        '<button class="panel-close" onclick="closePanel()">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+        '</button>' +
+    '</div>';
+
+    html += '<div class="panel-characters" style="flex-shrink:0;">' +
+        '<div class="panel-char">' +
+            '<div class="panel-avatar">' + initA + '</div>' +
+            '<div class="panel-char-name">' + nameA + '</div>' +
+            '<div class="panel-char-role">' + (charA.role || '') + '</div>' +
+            '<button class="panel-char-delete" data-char-id="' + charA.id + '" title="Удалить персонажа">' + trashIcon + '</button>' +
+        '</div>' +
+        '<div class="panel-arrow">↔</div>' +
+        '<div class="panel-char">' +
+            '<div class="panel-avatar">' + initB + '</div>' +
+            '<div class="panel-char-name">' + nameB + '</div>' +
+            '<div class="panel-char-role">' + (charB.role || '') + '</div>' +
+            '<button class="panel-char-delete" data-char-id="' + charB.id + '" title="Удалить персонажа">' + trashIcon + '</button>' +
+        '</div>' +
+    '</div>';
+
+    html += '<div class="panel-body" style="flex:1;min-height:0;overflow-y:auto;">';
+
+    html += '<div class="form-field"><label>Тип связи</label><select id="panelType">';
+    for (var i = 0; i < allTypes.length; i++) {
+        var t = allTypes[i];
+        var selected = (rel && rel.type === t.id) ? ' selected' : '';
+        html += '<option value="' + t.id + '"' + selected + '>' + t.name + '</option>';
+    }
+    html += '</select></div>';
+
+    html += '<div class="form-field"><label>Краткое обозначение</label>' +
+        '<input type="text" id="panelLabel" placeholder="Например, Тайный союз" value="' + (rel ? (rel.label || '') : '') + '"></div>';
+
+    html += '<div class="form-row">' +
+        '<div class="form-field"><label>Доверие</label><input type="number" id="panelTrust" min="0" max="100" value="' + (rel ? rel.trust : 50) + '"></div>' +
+        '<div class="form-field"><label>Напряжение</label><input type="number" id="panelTension" min="0" max="100" value="' + (rel ? rel.tension : 20) + '"></div>' +
+    '</div>';
+
+    html += '<div class="form-field"><label>Описание</label>' +
+        '<textarea id="panelDesc" placeholder="Подробное описание взаимоотношений...">' + (rel ? (rel.desc || '') : '') + '</textarea></div>';
+
+    html += '<div class="form-field"><label>Валюта отношений</label>' +
+        '<textarea id="panelCurrency" placeholder="Что их держит вместе? Выгода, обязательства, общая травма...">' + (rel ? (rel.currency || '') : '') + '</textarea></div>';
+
+    html += '<div class="form-field"><label>Динамика развития</label>' +
+        '<textarea id="panelTrajectory" placeholder="Куда движутся отношения? Сближение, конфликт, стагнация...">' + (rel ? (rel.trajectory || '') : '') + '</textarea></div>';
+
+    html += '<label class="checkbox-field"><input type="checkbox" id="panelHidden"' + (rel && rel.hidden ? ' checked' : '') + '> Скрытая связь</label>';
+    html += '<label class="checkbox-field"><input type="checkbox" id="panelImportant"' + (rel && rel.important ? ' checked' : '') + '> Важна для сюжета</label>';
+
+    html += '</div>';
+
+    html += '<div class="panel-actions" style="flex-shrink:0;">';
+    if (rel) html += '<button class="btn btn-danger" onclick="deleteRelation()">Удалить связь</button>';
+    html += '<button class="btn btn-secondary" onclick="closePanel()">Отмена</button>';
+    html += '<button class="btn btn-primary" onclick="savePanelRelation()">Сохранить</button>';
+    html += '</div>';
+
+    return html;
+}
+
+function setupAutoResize() {
+    var textareas = document.querySelectorAll('#sidePanelContent textarea');
+    for (var i = 0; i < textareas.length; i++) {
+        (function(ta) {
+            ta.style.height = 'auto';
+            ta.style.height = ta.scrollHeight + 'px';
+            ta.oninput = function() {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            };
+        })(textareas[i]);
+    }
+}
+
+function setupPanelDeleteButtons() {
+    var btns = document.querySelectorAll('.panel-char-delete');
+    for (var i = 0; i < btns.length; i++) {
+        (function(btn) {
+            btn.onclick = function() { deleteCharacter(btn.getAttribute('data-char-id')); };
+        })(btns[i]);
+    }
+}
+
+function savePanelRelation() {
+    if (!selectedCell) return;
+
+    var newRel = {
+        a: selectedCell.a.id,
+        b: selectedCell.b.id,
+        type: document.getElementById('panelType').value,
+        label: document.getElementById('panelLabel').value.trim(),
+        trust: parseInt(document.getElementById('panelTrust').value) || 0,
+        tension: parseInt(document.getElementById('panelTension').value) || 0,
+        desc: document.getElementById('panelDesc').value.trim(),
+        currency: document.getElementById('panelCurrency').value.trim(),
+        trajectory: document.getElementById('panelTrajectory').value.trim(),
+        hidden: document.getElementById('panelHidden').checked,
+        important: document.getElementById('panelImportant').checked
+    };
+
+    var existing = findRelation(selectedCell.a.id, selectedCell.b.id);
+    if (existing) {
+        relations[relations.indexOf(existing)] = newRel;
+    } else {
+        relations.push(newRel);
+    }
+
+    saveData();
+    render();
+
+    var a = getCharacterById(selectedCell.a.id);
+    var b = getCharacterById(selectedCell.b.id);
+    if (a && b) openCell(a, b);
+}
+
+function deleteRelation() {
+    if (!editingRelation) return;
+    if (!confirm('Удалить эту связь?')) return;
+
+    var idx = relations.indexOf(editingRelation);
+    if (idx !== -1) relations.splice(idx, 1);
+
+    saveData();
+    render();
+    renderSidePanelEmpty();
+    selectedCell = null;
+    editingRelation = null;
+}
+
+function closePanel() {
+    renderSidePanelEmpty();
+    selectedCell = null;
+    editingRelation = null;
+}
+
+function deleteCharacter(id) {
+    var char = getCharacterById(id);
+    if (!char) return;
+
+    var relCount = 0;
+    for (var i = 0; i < relations.length; i++) {
+        if (relations[i].a === id || relations[i].b === id) relCount++;
+    }
+
+    var msg = 'Удалить персонажа "' + char.name + '"?';
+    if (relCount > 0) msg += '\n\nВместе с ним будут удалены ' + relCount + ' связей.';
+    if (!confirm(msg)) return;
+
+    characters = characters.filter(function(c) { return c.id !== id; });
+    relations = relations.filter(function(r) { return r.a !== id && r.b !== id; });
+
+    saveData();
+    closePanel();
+    render();
+}
+
+function openAddCharacterModal() {
+    document.getElementById('newCharName').value = '';
+    document.getElementById('newCharRole').value = '';
+    document.getElementById('addCharModal').classList.add('active');
+    setTimeout(function() { document.getElementById('newCharName').focus(); }, 100);
+}
+
+function saveNewCharacter() {
+    var name = document.getElementById('newCharName').value.trim();
+    var role = document.getElementById('newCharRole').value.trim();
+    if (!name) { alert('Введите имя персонажа'); return; }
+
+    var parts = name.split(' ');
+    var initials = '';
+    for (var i = 0; i < Math.min(2, parts.length); i++) {
+        if (parts[i]) initials += parts[i][0];
+    }
+
+    characters.push({
+        id: 'c' + Date.now(),
+        name: name,
+        role: role || 'Без роли',
+        initials: (initials.toUpperCase() || '??')
+    });
+
+    saveData();
+    render();
+    closeModal('addCharModal');
+}
+
+function openAddRelationFromToolbar() {
+    if (characters.length < 2) {
+        alert('Сначала добавьте хотя бы двух персонажей');
+        return;
+    }
+    openCell(characters[0], characters[1]);
+}
+
+function openAddTypeModal() {
+    document.getElementById('newTypeName').value = '';
+    document.getElementById('newTypeColor').value = '#809671';
+    document.getElementById('addTypeModal').classList.add('active');
+}
+
+function saveNewType() {
+    var name = document.getElementById('newTypeName').value.trim();
+    var color = document.getElementById('newTypeColor').value;
+    if (!name) { alert('Введите название типа'); return; }
+
+    var id = 'type_' + Date.now();
+    customTypes.push({ id: id, name: name, color: color });
+    allTypes = defaultTypes.concat(customTypes);
+
+    var filtersRow = document.getElementById('filtersRow');
+    var chip = document.createElement('button');
+    chip.className = 'filter-chip';
+    chip.setAttribute('data-filter', id);
+    chip.textContent = name;
+    chip.onclick = function() {
+        var chips = document.querySelectorAll('#filtersRow .filter-chip[data-filter]');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
+        chip.classList.add('active');
+        currentFilter = id;
+        render();
+    };
+    filtersRow.insertBefore(chip, filtersRow.lastElementChild);
+
+    saveData();
+    closeModal('addTypeModal');
+}
+
+function exportMatrix() {
+    var data = {
+        version: '1.0',
+        exportedAt: new Date().toISOString(),
+        characters: characters,
+        relations: relations,
+        customTypes: customTypes
+    };
+
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'matrix-export-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+var overlays = document.querySelectorAll('.modal-overlay');
+for (var i = 0; i < overlays.length; i++) {
+    (function(overlay) {
+        overlay.onclick = function(e) {
+            if (e.target === overlay) overlay.classList.remove('active');
+        };
+    })(overlays[i]);
+}
+
+function cleanCorruptedData() {
+    localStorage.removeItem('matrixCharacters');
+    localStorage.removeItem('matrixRelations');
+    localStorage.removeItem('matrixCustomTypes');
+    characters = [];
+    relations = [];
+    customTypes = [];
+    allTypes = defaultTypes.slice();
+    render();
+    renderSidePanelEmpty();
+}
+
+try {
+    init();
+} catch (e) {
+    console.error('Ошибка инициализации:', e);
+    document.getElementById('matrixWrapper').innerHTML =
+        '<div class="empty-table-area"><div class="empty-table-body"><div class="center-empty">' +
+        '<h2>Ошибка загрузки</h2><p>Попробуйте очистить данные матрицы.</p>' +
+        '<button class="btn btn-primary" onclick="cleanCorruptedData()">Очистить данные</button>' +
+        '</div></div></div>';
+}
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
